@@ -587,6 +587,7 @@ export function useUI(state, utils, processedTranscription) {
             summaryVersion = data.recording.summary_version;
             summaryOutdated = false;
             recording.summary_version = data.recording.summary_version;
+            recording.text_changed = data.recording.text_changed;
             // Update the HTML rendered version if it exists
             if (data.recording.summary_html) recording.summary_html = data.recording.summary_html;
         }

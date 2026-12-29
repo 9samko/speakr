@@ -3612,12 +3612,12 @@
   "textHistory": {
     "transcriptTitle": "Transkripcijas vēsture",
     "summaryTitle": "Kopsavilkuma vēsture",
-    "editedBy": "Rediģēja: {{name}}",
+    "editedBy": "Atjaunināja: {{name}}",
     "restoredBy": "Atjaunoja: {{name}}",
     "unsavedBy": "Nesaglabātas izmaiņas: {{name}}",
     "generatedTranscript": "Transkribēts",
     "generatedSummary": "Kopsavilkums izveidots",
-    "original": "Pirms vēstures ieslēgšanas",
+    "original": "Pirmā versija",
     "you": "jūs",
     "somebody": "cita persona",
     "current": "Pašreizējā",
@@ -3625,7 +3625,14 @@
     "restore": "Atjaunot šo versiju",
     "restoredToast": "Versija ir atjaunota",
     "empty": "Agrāku versiju vēl nav.",
-    "failed": "Vēsturi neizdevās ielādēt"
+    "failed": "Vēsturi neizdevās ielādēt",
+    "seeChanges": "Skatīt izmaiņas",
+    "changes": "Izmaiņas",
+    "fullText": "Pilns teksts",
+    "oneChange": "1 izmaiņa",
+    "changeCount": "Izmaiņas: {{count}}",
+    "sameText": "Šajā versijā mainījās tikai laiki vai formatējums.",
+    "undoneToast": "Iepriekšējais teksts ir atgriezts"
   },
   "textUpdates": {
     "transcriptBy": "Transkripciju atjaunināja: {{name}}",

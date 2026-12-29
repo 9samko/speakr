@@ -1,10 +1,9 @@
 /** How a version of a transcript or summary is named and shown. */
 
-/** Who wrote it: "you", a name, "API (token name)", "API", or somebody the viewer may not know by name. */
+/** Who wrote it: "you", a name, the name of an API token, "API", or somebody the viewer may not know by name. */
 export function writerName(actor, t) {
     if (actor.kind === 'api_token' || actor.kind === 'sso_token') {
-        const detail = actor.token || (actor.is_you ? '' : actor.name);
-        return detail ? `API (${detail})` : 'API';
+        return actor.token || (actor.name && !actor.is_you ? `${actor.name} (API)` : 'API');
     }
     if (actor.is_you) return t('textHistory.you');
     return actor.name || t('textHistory.somebody');
@@ -26,6 +25,12 @@ export function versionIcon(version, field) {
     if (version.origin === 'restored') return 'fa-clock-rotate-left';
     if (version.origin === 'unsaved') return 'fa-pen-to-square';
     return version.actor.kind === 'session' ? 'fa-pen' : 'fa-robot';
+}
+
+/** How many changes a version made; '' for the first one and when only times or formatting changed. */
+export function changeCount(changes, t) {
+    if (!changes || !changes.count) return '';
+    return changes.count === 1 ? t('textHistory.oneChange') : t('textHistory.changeCount', { count: changes.count });
 }
 
 /** The segments of a stored transcript, or null for a text without speakers. */

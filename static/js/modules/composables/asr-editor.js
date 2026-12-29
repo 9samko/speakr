@@ -411,6 +411,7 @@ export function useAsrEditor(state, utils, { saveTranscriptionContent }) {
                 updateRecording(session.recordingId, {
                     transcription: savedText,
                     transcription_version: recording.transcription_version,
+                    text_changed: recording.text_changed,
                     ...(recording.participants !== undefined ? { participants: recording.participants } : {}),
                 });
                 showToast(t('messages.transcriptionUpdated'), 'fa-check-circle');

@@ -3612,12 +3612,12 @@
   "textHistory": {
     "transcriptTitle": "转录历史",
     "summaryTitle": "摘要历史",
-    "editedBy": "由{{name}}编辑",
+    "editedBy": "由{{name}}更新",
     "restoredBy": "由{{name}}恢复",
     "unsavedBy": "{{name}}未保存的更改",
     "generatedTranscript": "已转录",
     "generatedSummary": "已生成摘要",
-    "original": "历史功能开启之前",
+    "original": "第一个版本",
     "you": "您",
     "somebody": "其他人",
     "current": "当前",
@@ -3625,7 +3625,14 @@
     "restore": "恢复此版本",
     "restoredToast": "已恢复该版本",
     "empty": "还没有更早的版本。",
-    "failed": "无法加载历史"
+    "failed": "无法加载历史",
+    "seeChanges": "查看更改",
+    "changes": "更改",
+    "fullText": "全文",
+    "oneChange": "1 处更改",
+    "changeCount": "{{count}} 处更改",
+    "sameText": "此版本仅更改了时间或格式。",
+    "undoneToast": "已恢复之前的文本"
   },
   "textUpdates": {
     "transcriptBy": "转录已由{{name}}更新",

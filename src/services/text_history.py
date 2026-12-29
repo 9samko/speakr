@@ -22,8 +22,10 @@ from datetime import datetime, timedelta
 
 from flask import has_request_context, request
 from sqlalchemy import delete, inspect as sa_inspect, select
+from sqlalchemy.orm import undefer
 
 from src.models.text_version import RecordingTextVersion
+from src.services.text_changes import overview
 from src.services.text_edit_conflicts import text_version
 from src.utils import system_settings
 
@@ -153,21 +155,54 @@ def keep_unsaved(session, recording, field, content):
         _add(session, recording.id, field, [_version(recording.id, field, content, 'unsaved', request_actor())])
 
 
-def versions_of(session, recording, field):
-    return session.execute(_rows(recording.id, field).order_by(RecordingTextVersion.id.desc())).scalars().all()
+def previous_of(session, row):
+    """The stored text a version replaced or, for unsaved edits, the one they were given up for. None for the first."""
+    return session.execute(_rows(row.recording_id, row.field)
+                           .where(RecordingTextVersion.id < row.id, RecordingTextVersion.origin != 'unsaved')
+                           .order_by(RecordingTextVersion.id.desc()).limit(1)).scalar()
+
+
+def version_with(session, recording, field, content):
+    """The newest version that has this text, or None."""
+    return session.execute(_rows(recording.id, field)
+                           .where(RecordingTextVersion.version == text_version(content),
+                                  RecordingTextVersion.origin != 'unsaved')
+                           .order_by(RecordingTextVersion.id.desc()).limit(1)).scalar()
+
+
+def _facts(row, actor):
+    return {'id': row.id, 'origin': row.origin, 'created_at': row.created_at.strftime('%Y-%m-%dT%H:%M:%S.%fZ'),
+            'actor': actor}
+
+
+def last_changes(session, recording, viewer):
+    """{field: version} of the texts that have an earlier version, for the line above an open text."""
+    rows = session.execute(select(RecordingTextVersion).where(
+        RecordingTextVersion.recording_id == recording.id, RecordingTextVersion.origin != 'unsaved')
+        .order_by(RecordingTextVersion.id.desc())).scalars().all()
+    changed = {}
+    for field, column in FIELDS.items():
+        versions = [row for row in rows if row.field == field]
+        # Another text is stored when it was changed while the history was off
+        if len(versions) > 1 and versions[0].version == text_version(getattr(recording, column)):
+            changed[field] = versions[0]
+    names = actor_names(session, recording, changed.values(), viewer)
+    return {field: _facts(row, names[row.id]) for field, row in changed.items()}
 
 
 def listed(session, recording, field, viewer):
-    """The versions of a field for the page, newest first, without the texts."""
-    rows = versions_of(session, recording, field)
+    """The versions of a field for the page, newest first, with what each one changed but without the texts."""
+    rows = session.execute(_rows(recording.id, field).options(undefer(RecordingTextVersion.content))
+                           .order_by(RecordingTextVersion.id.desc())).scalars().all()
     current = text_version(getattr(recording, FIELDS[field]))
     names = actor_names(session, recording, rows, viewer)
     out, current_found = [], False
-    for row in rows:
+    for index, row in enumerate(rows):
+        previous = next((r for r in rows[index + 1:] if r.origin != 'unsaved'), None)
         is_current = not current_found and row.origin != 'unsaved' and row.version == current
         current_found = current_found or is_current
-        out.append({'id': row.id, 'origin': row.origin, 'created_at': row.created_at.strftime('%Y-%m-%dT%H:%M:%S.%fZ'),
-                    'current': is_current, 'actor': names[row.id]})
+        out.append({**_facts(row, names[row.id]), 'current': is_current,
+                    'changes': overview(previous.content, row.content, by_line=field == 'transcript') if previous else None})
     return out
 
 

@@ -1,3 +1,4 @@
+{% from 'components/text-change-line.html' import text_change_line %}
 <!-- The transcript tab of a recording on a phone.
 
      Its first child is the pinned bar (.ph-tbar, position: sticky): the
@@ -81,6 +82,8 @@
                 </button>
             </div>
         {% endcall %}
+
+        <template v-if="selectedRecording.transcription && !viewingTranslation && !processedTranscription.isError">{{ text_change_line('transcript') }}</template>
 
         <!-- Transcription content (show regardless of processing state if transcription exists) -->
         <div v-if="selectedRecording.transcription && !processedTranscription.isError && !(viewingTranslation && (translationJobActive || !(selectedRecording && selectedRecording.transcription_translation)))">

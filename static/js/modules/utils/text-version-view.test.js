@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { updateMessage, versionIcon, versionLines, versionTitle, writerName } from './text-version-view.js';
+import { changeCount, updateMessage, versionIcon, versionLines, versionTitle, writerName } from './text-version-view.js';
 
 const t = (key, params) => (params ? `${key}(${params.name})` : key);
 const actor = (more = {}) => ({ kind: 'session', is_you: false, name: null, token: null, ...more });
@@ -13,8 +13,8 @@ describe('the writer of a version', () => {
     });
 
     it('names an API token as far as the viewer may know it', () => {
-        expect(writerName(actor({ kind: 'api_token', is_you: true, name: 'Olga', token: 'Claude' }), t)).toBe('API (Claude)');
-        expect(writerName(actor({ kind: 'api_token', name: 'Olga' }), t)).toBe('API (Olga)');
+        expect(writerName(actor({ kind: 'api_token', is_you: true, name: 'Olga', token: 'Claude' }), t)).toBe('Claude');
+        expect(writerName(actor({ kind: 'api_token', name: 'Olga' }), t)).toBe('Olga (API)');
         expect(writerName(actor({ kind: 'sso_token' }), t)).toBe('API');
     });
 });
@@ -33,6 +33,17 @@ describe('a version in the list', () => {
         expect(by('restored')).toBe('textHistory.restoredBy(Olga)');
         expect(by('unsaved')).toBe('textHistory.unsavedBy(Olga)');
         expect(by('original')).toBe('textHistory.original');
+    });
+});
+
+describe('changeCount', () => {
+    const count = (changes) => changeCount(changes, (key, params) => (params ? `${key}(${params.count})` : key));
+
+    it('counts, and is empty when there is nothing to show', () => {
+        expect(count({ count: 1 })).toBe('textHistory.oneChange');
+        expect(count({ count: 3 })).toBe('textHistory.changeCount(3)');
+        expect(count({ count: 0 })).toBe('');
+        expect(count(null)).toBe('');
     });
 });
 

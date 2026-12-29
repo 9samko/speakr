@@ -1,3 +1,4 @@
+{% from 'components/text-change-line.html' import text_change_line %}
 {% from 'components/text-update-notice.html' import text_update_notice %}
 <!-- The summary tab of a recording on a phone.
 
@@ -58,6 +59,7 @@
                 </button>
             </span>
         </div>
+        <template v-if="selectedRecording.summary && !isSummarizing(selectedRecording)">{{ text_change_line('summary') }}</template>
         <div>
             <div v-if="isSummarizing(selectedRecording)" class="empty ph-empty" data-phone-empty="summary-busy">
                 <div class="ph-empty__mark"><div class="spinner spinner--lg"></div></div>

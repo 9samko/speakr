@@ -183,7 +183,10 @@ def _web_recording(recording, context=None, batch=None, duplicate_info_map=None)
     data['transcription_version'] = text_version(recording.transcription)
     data['summary_version'] = text_version(recording.summary)
     if system_settings.get('enable_text_history'):
+        from src.services import text_history
         data['text_history'] = True
+        if can(current_user, recording, EDIT):
+            data['text_changed'] = text_history.last_changes(db.session, recording, current_user)
     if system_settings.get('enable_live_updates'):
         data['live_updates'] = True
     if system_settings.get('enable_attachments'):

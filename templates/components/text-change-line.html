@@ -1,0 +1,8 @@
+{# Who changed the open text last, and the way to see what (composables/text-versions.js).
+   Shown only once a text has an earlier version. #}
+{% macro text_change_line(field) %}
+<div v-if="textChangeLine('{{ field }}')" class="text-change-line" data-text-change="{{ field }}">
+    <span class="text-change-line__text" v-text="textChangeLine('{{ field }}')"></span>
+    <button type="button" class="text-change-line__open" @click="openLastTextChange('{{ field }}')" v-text="t('textHistory.seeChanges')"></button>
+</div>
+{% endmacro %}

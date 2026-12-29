@@ -4,7 +4,8 @@
  * every few seconds for the version of each text and who stored it
  * (src/services/text_updates.py), only while it is visible.
  *
- * - The user reads: the recording is loaded again in place, with one toast.
+ * - The user reads: the recording is loaded again in place, with one toast
+ *   that leads to what changed when the recording has a history.
  * - The user edits that text: nothing changes under their hands. A message at
  *   the top of the editor offers the new version, and autosave waits.
  * - The user edits something else: it is loaded when they are done.
@@ -21,7 +22,7 @@ const VERSION = { transcript: 'transcription_version', summary: 'summary_version
  * editors: [{ field, isOpen, hold, leave }]. field is the text it edits, or
  * null; hold pauses its autosave; leave closes it, or resolves to false.
  */
-export function useTextUpdates(state, { t, showToast }, editors) {
+export function useTextUpdates(state, { t, showToast, openLastTextChange }, editors) {
     const { ref, computed, watch } = Vue;
     const { selectedRecording } = state;
 
@@ -57,7 +58,15 @@ export function useTextUpdates(state, { t, showToast }, editors) {
         const shown = changes.filter((c) => full[VERSION[c.field]] !== before[VERSION[c.field]]);
         for (const c of changes) if (!shown.includes(c)) outdated.add(`${recordingId}:${c.field}:${c.version}`);
         const message = updateMessage(shown, t);
-        if (message && selectedRecording.value?.id === recordingId) showToast(message, 'fa-info-circle', 5000, 'info');
+        if (!message || selectedRecording.value?.id !== recordingId) return;
+        const change = shown.find((c) => full.text_changed?.[c.field]);
+        if (change) {
+            showToast({ text: message, actionLabel: t('textHistory.seeChanges') }, 'fa-info-circle', 8000, 'info', () => {
+                if (selectedRecording.value?.id === recordingId) openLastTextChange(change.field);
+            });
+        } else {
+            showToast(message, 'fa-info-circle', 5000, 'info');
+        }
     };
 
     const checkTextUpdates = async () => {
@@ -116,5 +125,5 @@ export function useTextUpdates(state, { t, showToast }, editors) {
     setInterval(checkTextUpdates, POLL_MS);
     document.addEventListener('visibilitychange', checkTextUpdates);
 
-    return { textUpdateNotice, loadTextUpdate, checkTextUpdates };
+    return { textUpdateNotice, loadTextUpdate, checkTextUpdates, isEditingText: () => anyEditorOpen.value };
 }

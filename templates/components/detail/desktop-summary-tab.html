@@ -1,3 +1,4 @@
+{% from 'components/text-change-line.html' import text_change_line %}
 {% from 'components/text-update-notice.html' import text_update_notice %}
 <!-- Desktop Summary Tab. Rebuilt as a flex column shell so the
      editing mode keeps its textarea at a FIXED full-height surface
@@ -53,12 +54,14 @@
         </div>
     </div>
 
-    <!-- Reading mode — single flex-1 scroll surface, content padding
-         is inside so the scrollbar runs the full edge. -->
-    <div v-else-if="!editingSummary"
-         class="pane-split__main overflow-y-auto px-4 pt-4 pb-20 prose-flush"
-         tabindex="0" role="region" :aria-label="t('summary.title')"
-         v-html="summaryHtml">
+    <!-- Reading mode: the last change stays above the text, which scrolls
+         under it. Its padding is inside, so the scrollbar runs the full
+         edge. -->
+    <div v-else-if="!editingSummary" class="pane-split__main flex flex-col overflow-hidden">
+        {{ text_change_line('summary') }}
+        <div class="flex-1 min-h-0 overflow-y-auto px-4 pt-4 pb-20 prose-flush"
+             tabindex="0" role="region" :aria-label="t('summary.title')"
+             v-html="summaryHtml"></div>
     </div>
 
     <!-- Editing mode — EasyMDE is mounted onto the textarea below.

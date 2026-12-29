@@ -11,6 +11,8 @@ from src.api.access_http import authorized_response
 from src.database import db
 from src.models import Recording, RecordingTextVersion
 from src.services import audit, text_history, text_updates
+from src.services.text_changes import details
+from src.services.text_edit_conflicts import changed_response, text_version
 from src.services.recording_access import EDIT, VIEW
 from src.utils.localization import api_error
 from src.utils.request_body import is_db_id, json_object_body
@@ -44,6 +46,7 @@ def list_text_versions(recording_id, field):
 @login_required
 @audit.emits('recording.viewed')
 def get_text_version(recording_id, text_version_id):
+    """The text of a version, and its lines that differ from the version before it."""
     recording, error = _authorized(recording_id)
     if error:
         return error
@@ -51,7 +54,9 @@ def get_text_version(recording_id, text_version_id):
     if row is None:
         return jsonify(api_error('not_found')), 404
     audit.record('recording.viewed', recording=recording)
-    return jsonify(id=row.id, field=row.field, content=row.content)
+    previous = text_history.previous_of(db.session, row)
+    return jsonify(id=row.id, field=row.field, content=row.content,
+                   changes=details(previous.content, row.content) if previous else None)
 
 
 @text_versions_bp.post(f'{VERSIONS}/<field>')
@@ -76,7 +81,12 @@ def keep_unsaved_text(recording_id, field):
 @login_required
 @audit.emits('recording.edited')
 def restore_text_version(recording_id, text_version_id):
-    """Store the text of a version again. The text it replaces stays in the history."""
+    """Store the text of a version again. The text it replaces stays in the history.
+
+    undo in the reply is the version of the replaced text. A request to restore
+    that one sends the version it undoes as stored_version, and is refused when
+    another text was stored in the meantime.
+    """
     from src.api.recordings import reindex_recording_chunks_async
     from src.file_exporter import export_recording
     from src.services.reprocessing import transcript_edit_error
@@ -89,20 +99,29 @@ def restore_text_version(recording_id, text_version_id):
         return jsonify(api_error('not_found')), 404
     if (edit_error := transcript_edit_error(recording)):
         return jsonify(api_error(edit_error)), 400
+    data, error = json_object_body(optional=True)
+    if error:
+        return error
+    field, column = row.field, text_history.FIELDS[row.field]
+    replaced = getattr(recording, column)
+    changed = changed_response(replaced, data.get('stored_version'), f'{field}_changed')
+    if changed:
+        return changed
 
     text_history.set_origin('restored')
-    if row.field == 'summary':
+    if field == 'summary':
         recording.summary = row.content
     else:
         _restore_transcript(recording, row.content)
-    field = row.field
     audit.edited(recording, [field])
     db.session.commit()
 
     if field == 'transcript':
         reindex_recording_chunks_async(recording_id)
     export_recording(recording_id)
-    return jsonify(success=True)
+    stored = getattr(recording, column)
+    undo = text_history.version_with(db.session, recording, field, replaced) if stored != replaced else None
+    return jsonify(success=True, undo=undo.id if undo else None, stored_version=text_version(stored))
 
 
 @text_versions_bp.get('/api/recordings/<int:recording_id>/status/texts')

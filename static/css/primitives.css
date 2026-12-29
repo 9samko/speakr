@@ -1100,6 +1100,31 @@ html.dark select.field {
 }
 /* At the top of an editor (templates/components/text-update-notice.html) */
 .text-update-notice { display: flex; flex-shrink: 0; margin: var(--sp-2) var(--sp-3); }
+/* Who changed the open text last (templates/components/text-change-line.html) */
+.text-change-line {
+    display: flex; flex-wrap: wrap; align-items: center; flex-shrink: 0;
+    gap: 0 var(--sp-2);
+    padding: var(--sp-1) var(--sp-4);
+    font-size: var(--fs-meta);
+    color: var(--text-muted);
+}
+.text-change-line__open { padding: var(--sp-1) 0; color: var(--text-accent); font-weight: 600; }
+.text-change-line__open:hover { text-decoration: underline; }
+.text-change-line__open:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; }
+.ph-pane .text-change-line { padding: 0 0 var(--sp-2); }
+.ph-pane .text-change-line__open { min-height: 44px; }
+/* What a version changed (templates/modals/text-versions-modal.html) */
+.text-diff { overflow-wrap: anywhere; }
+.text-diff__line { margin-bottom: var(--sp-3); white-space: pre-wrap; }
+.text-diff__skipped { margin-bottom: var(--sp-3); color: var(--text-muted); text-align: center; }
+.text-diff ins, .text-diff del { border-radius: 3px; padding: 0 2px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.text-diff ins { background: var(--bg-success-light); color: var(--text-success-strong); text-decoration: none; }
+.text-diff del { background: var(--bg-danger-light); color: var(--text-danger-strong); text-decoration: line-through; }
+.text-diff del + ins { margin-inline-start: 4px; }
+.text-diff--excerpt {
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+    margin-top: 2px; font-size: var(--fs-meta);
+}
 .banner--info     { background: var(--bg-info-light);    border-color: var(--border-accent); color: var(--text-info-strong, var(--text-primary)); }
 .banner--success  { background: var(--bg-success-light); border-color: var(--border-success, var(--border-primary)); color: var(--text-primary); }
 .banner--warn     { background: var(--tint-warn);        border-color: var(--tint-warn-border); color: var(--text-primary); }

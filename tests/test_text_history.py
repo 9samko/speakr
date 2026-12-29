@@ -304,3 +304,66 @@ def test_the_versions_are_deleted_with_the_recording(history):
     assert RecordingTextVersion.query.filter_by(recording_id=rid).count() == 2
     delete_recording_completely(rec)
     assert RecordingTextVersion.query.filter_by(recording_id=rid).count() == 0
+
+
+def test_the_list_tells_what_each_version_changed(history):
+    user = _user()
+    rec = _recording(user, summary="We start in January.")
+    client = _client(user)
+    _save(client, rec, "We start in March.")
+    url = f"/api/recordings/{rec.id}/text_versions"
+    assert client.post(f"{url}/summary", json={"content": "We start in May."}).status_code == 201
+    unsaved, edited, original = _versions(client, rec)
+    # Unsaved edits are compared with the text they were given up for
+    assert unsaved["changes"] == {"count": 1, "removed": "March.", "added": "May."}
+    assert edited["changes"] == {"count": 1, "removed": "January.", "added": "March."}
+    assert original["changes"] is None
+    parts = client.get(f"{url}/{edited['id']}").get_json()["changes"][0]["parts"]
+    assert [p["op"] for p in parts] == ["same", "removed", "added"]
+    assert client.get(f"{url}/{original['id']}").get_json()["changes"] is None
+
+
+def test_an_open_recording_names_its_last_change(history):
+    owner, viewer = _user("Olga"), _user()
+    rec = _recording(owner)
+    db.session.add(InternalShare(recording_id=rec.id, owner_id=owner.id, shared_with_user_id=viewer.id, can_edit=False))
+    db.session.commit()
+
+    def changed(user=owner):
+        return _client(user).get(f"/api/recordings/{rec.id}").get_json().get("text_changed")
+
+    assert changed() == {}
+    _save(_client(owner), rec, "Second")
+    last = changed()["summary"]
+    assert set(changed()) == {"summary"}
+    assert (last["origin"], last["actor"]["is_you"]) == ("edited", True)
+    assert last["id"] == _versions(_client(owner), rec)[0]["id"]
+    assert changed(viewer) is None
+    # Changed while the history was off: the newest version is not the stored text
+    SystemSetting.set_setting("enable_text_history", "false", setting_type="boolean")
+    _save(_client(owner), rec, "Third")
+    SystemSetting.set_setting("enable_text_history", "true", setting_type="boolean")
+    assert changed() == {}
+
+
+def test_a_restore_can_be_undone_until_the_text_changes_again(history):
+    user = _user()
+    rec = _recording(user)
+    client = _client(user)
+    _save(client, rec, "Second")
+    first = _versions(client, rec)[-1]["id"]
+    url = f"/api/recordings/{rec.id}/text_versions"
+
+    done = client.post(f"{url}/{first}/restore").get_json()
+    undone = client.post(f"{url}/{done['undo']}/restore", json={"stored_version": done["stored_version"]})
+    assert undone.status_code == 200
+    assert _rows(rec)[0] == ("restored", "Second")
+
+    done = client.post(f"{url}/{first}/restore").get_json()
+    _save(client, rec, "Third")
+    refused = client.post(f"{url}/{done['undo']}/restore", json={"stored_version": done["stored_version"]})
+    assert (refused.status_code, refused.get_json()["code"]) == (409, "summary_changed")
+    assert _rows(rec)[0] == ("edited", "Third")
+    # The stored text is restored already: nothing to undo
+    current = _versions(client, rec)[0]["id"]
+    assert client.post(f"{url}/{current}/restore").get_json()["undo"] is None

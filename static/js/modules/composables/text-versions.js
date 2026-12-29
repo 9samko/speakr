@@ -1,20 +1,27 @@
 /**
- * The history of a recording's transcript and summary: a list of versions,
- * the text of one of them, and Restore. The server keeps the versions while
- * the admin setting enable_text_history is on (src/services/text_history.py)
- * and then marks the recording with text_history.
+ * The history of a recording's transcript and summary: the line above a text
+ * that names its last change, a list of versions, what one of them changed
+ * and its text, and Restore. The server keeps the versions while the admin
+ * setting enable_text_history is on (src/services/text_history.py) and then
+ * marks the recording with text_history and text_changed.
  */
 import { createApiClient } from '../utils/api.js';
 import { canEditRecording } from '../utils/recording-rules.js';
 import { reloadRecording } from '../utils/text-conflict.js';
-import { versionIcon, versionLines, versionTitle } from '../utils/text-version-view.js';
+import { changeCount, versionIcon, versionLines, versionTitle } from '../utils/text-version-view.js';
 
-export function useTextVersions(state, { t, showToast }) {
-    const { ref, computed } = Vue;
+// Time to notice and use the Undo button
+const UNDO_MS = 10000;
+
+/** utils.isEditingText, set by the app, tells whether an editor of the recording is open. */
+export function useTextVersions(state, utils) {
+    const { ref, computed, watch } = Vue;
+    const { t, showToast } = utils;
     const { selectedRecording, csrfToken } = state;
     const api = createApiClient(csrfToken);
 
-    // { recordingId, field, versions, version, content, busy } or null (closed)
+    // { recordingId, field, versions, version, content, changes, view, busy } or null (closed).
+    // view is 'changes' or 'text'; changes is null for the first version.
     const textHistory = ref(null);
     const canOpenTextHistory = computed(() => {
         const recording = selectedRecording.value;
@@ -24,40 +31,89 @@ export function useTextVersions(state, { t, showToast }) {
     const textVersionHtml = computed(() => (textHistory.value?.field === 'summary' && textHistory.value.content
         ? window.renderMarkdownSafe(textHistory.value.content) : ''));
 
-    /** Send a request for the open dialog. Resolves to null when it failed or the dialog was closed meanwhile. */
-    const ask = async (request) => {
-        const dialog = textHistory.value;
-        dialog.busy = true;
+    // Counts the minutes, so that "5 minutes ago" goes on
+    const minutes = ref(0);
+    setInterval(() => { minutes.value += 1; }, 60000);
+
+    /** The line above a text, such as "Updated by Olga · 5 minutes ago"; '' for a text that was never changed. */
+    const textChangeLine = (field) => {
+        const change = canOpenTextHistory.value && selectedRecording.value.text_changed?.[field];
+        if (!change) return '';
+        void minutes.value;
+        return `${versionTitle(change, field, t)} · ${window.i18n.formatRelativeTime(change.created_at)}`;
+    };
+
+    /** Send a request about the versions of a recording. Resolves to null when it failed; the error is shown here. */
+    const send = async (recordingId, request) => {
         try {
-            const response = await request(`/api/recordings/${dialog.recordingId}/text_versions`);
+            const response = await request(`/api/recordings/${recordingId}/text_versions`);
             const data = await response.json();
             if (!response.ok) throw new Error(data.error || t('textHistory.failed'));
-            return textHistory.value === dialog ? data : null;
+            return data;
         } catch (error) {
             showToast(error.message, 'fa-exclamation-circle', 5000, 'error');
             return null;
-        } finally {
-            dialog.busy = false;
         }
+    };
+
+    /** The same for the open dialog. Also resolves to null when the dialog was closed meanwhile. */
+    const ask = async (request) => {
+        const dialog = textHistory.value;
+        dialog.busy = true;
+        const data = await send(dialog.recordingId, request);
+        dialog.busy = false;
+        return textHistory.value === dialog ? data : null;
     };
 
     const closeTextHistory = () => { textHistory.value = null; };
 
-    /** field: 'transcript' or 'summary' */
-    const openTextHistory = async (field) => {
-        if (!canOpenTextHistory.value) return;
-        textHistory.value = { recordingId: selectedRecording.value.id, field, versions: null, version: null, content: null, busy: false };
-        const data = await ask((url) => api.get(`${url}/${field}`));
-        if (data) textHistory.value.versions = data.versions;
-        else if (textHistory.value?.versions === null) closeTextHistory();
-    };
-
     const showTextVersion = async (version) => {
         const data = await ask((url) => api.get(`${url}/${version.id}`));
-        if (data) Object.assign(textHistory.value, { version, content: data.content });
+        if (!data) return;
+        Object.assign(textHistory.value, {
+            version, content: data.content, changes: data.changes, view: data.changes ? 'changes' : 'text',
+        });
     };
 
-    const backToTextHistory = () => Object.assign(textHistory.value, { version: null, content: null });
+    /** field: 'transcript' or 'summary'. With lastChange it opens at what the stored text changed. */
+    const openTextHistory = async (field, { lastChange = false } = {}) => {
+        if (!canOpenTextHistory.value) return;
+        textHistory.value = {
+            recordingId: selectedRecording.value.id, field, versions: null,
+            version: null, content: null, changes: null, view: 'text', busy: false,
+        };
+        const data = await ask((url) => api.get(`${url}/${field}`));
+        if (!data) {
+            if (textHistory.value?.versions === null) closeTextHistory();
+            return;
+        }
+        const current = lastChange && data.versions.find((version) => version.current);
+        if (current) await showTextVersion(current);
+        if (textHistory.value) textHistory.value.versions = data.versions;
+    };
+    const openLastTextChange = (field) => openTextHistory(field, { lastChange: true });
+
+    const backToTextHistory = () => Object.assign(textHistory.value, { version: null, content: null, changes: null });
+
+    /** Show the stored text, at once or as soon as no editor would lose what is typed in it. */
+    const reload = async (recordingId) => {
+        if (!utils.isEditingText?.()) {
+            await reloadRecording(state, recordingId);
+            return;
+        }
+        const stop = watch(() => utils.isEditingText(), (editing) => {
+            if (editing) return;
+            stop();
+            reloadRecording(state, recordingId);
+        });
+    };
+
+    const undoRestore = async (recordingId, { undo, stored_version }) => {
+        const data = await send(recordingId, (url) => api.post(`${url}/${undo}/restore`, { stored_version }));
+        if (!data) return;
+        await reload(recordingId);
+        showToast(t('textHistory.undoneToast'), 'fa-check-circle', 3000, 'success');
+    };
 
     const restoreTextVersion = async () => {
         const { recordingId, version, busy } = textHistory.value;
@@ -65,14 +121,21 @@ export function useTextVersions(state, { t, showToast }) {
         const data = await ask((url) => api.post(`${url}/${version.id}/restore`));
         if (!data) return;
         closeTextHistory();
-        await reloadRecording(state, recordingId);
-        showToast(t('textHistory.restoredToast'), 'fa-check-circle', 3000, 'success');
+        await reload(recordingId);
+        const text = t('textHistory.restoredToast');
+        if (data.undo) {
+            showToast({ text, actionLabel: t('asrEditor.undoAction') }, 'fa-check-circle', UNDO_MS, 'success',
+                () => undoRestore(recordingId, data));
+        } else {
+            showToast(text, 'fa-check-circle', 3000, 'success');
+        }
     };
 
     return {
-        textHistory, canOpenTextHistory, textVersionLines, textVersionHtml,
-        openTextHistory, closeTextHistory, showTextVersion, backToTextHistory, restoreTextVersion,
+        textHistory, canOpenTextHistory, textVersionLines, textVersionHtml, textChangeLine,
+        openTextHistory, openLastTextChange, closeTextHistory, showTextVersion, backToTextHistory, restoreTextVersion,
         textVersionTitle: (version) => versionTitle(version, textHistory.value?.field, t),
         textVersionIcon: (version) => versionIcon(version, textHistory.value?.field),
+        textVersionChangeCount: (version) => changeCount(version.changes, t),
     };
 }

@@ -3094,6 +3094,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             const modalsComposable = useModals(state, utils);
             const attachmentsComposable = useAttachments(state, utils);
             const textVersionsComposable = useTextVersions(state, utils);
+            utils.openLastTextChange = textVersionsComposable.openLastTextChange;
             const sharingComposable = useSharing(state, utils);
             const transcriptionComposable = useTranscription(state, utils);
             const asrEditorComposable = useAsrEditor(state, utils, {
@@ -3226,6 +3227,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 { field: null, isOpen: () => showAsrEditorModal.value || showTextEditorModal.value || editingTitle.value
                     || editingNotes.value || editingParticipants.value || editingMeetingDate.value },
             ]);
+            utils.isEditingText = textUpdatesComposable.isEditingText;
 
             // The phone layout: sheets, the list as a screen, the details line,
             // the player strip and the composer (templates/components/phone/).

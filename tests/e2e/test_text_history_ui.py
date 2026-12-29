@@ -32,6 +32,9 @@ PHONE = {"width": 390, "height": 844}
 WIDE = {"width": 1700, "height": 900}
 HISTORY = "[data-text-history]"
 ROWS = f"{HISTORY} [data-text-version-row]"
+LINE = "[data-text-change]"
+CHANGES = f"{HISTORY} [data-text-version-changes]"
+TOAST_ACTION = "#toastContainer .toast__action"
 EDITOR_TEXT = ".asr-pane .asr-seg textarea"
 
 
@@ -194,9 +197,98 @@ def test_the_history_on_a_phone(opened):
     app.check("history on a phone", utilities=False)
 
 
+def _click_line(app, field):
+    app.page.locator(f'[data-text-change="{field}"] button:visible').click()
+    app.page.locator(CHANGES).wait_for(state="visible")
+
+
+@pytest.mark.parametrize("opened", [WIDE, PHONE], indirect=True, ids=["desktop", "phone"])
+def test_the_page_leads_to_the_last_change_and_a_restore_can_be_undone(opened, request):
+    app, other = opened
+    page, name = app.page, request.node.callspec.id
+    other.summary("## Plan\n\nWe start in January.\n\nThe client sends the texts.")
+    other.summary("## Plan\n\nWe start in March.\n\nThe client sends the texts.")
+    app.open()
+    if name == "phone":
+        page.get_by_text(en("summary.title"), exact=True).locator("visible=true").first.click()
+    line = page.locator('[data-text-change="summary"]:visible')
+    assert en("textHistory.editedBy").replace("{{name}}", en("textHistory.you")) in line.inner_text()
+    app.shot(f"text-change-line-{name}")
+    app.check(f"the last change, {name}", utilities=False)
+
+    _click_line(app, "summary")
+    assert page.locator(f"{CHANGES} del").all_inner_texts() == ["January."]
+    assert page.locator(f"{CHANGES} ins").all_inner_texts() == ["March."]
+    app.shot(f"text-changes-{name}")
+    app.check(f"what changed, {name}", utilities=False)
+    page.locator('[data-text-version-view="text"]').click()
+    page.locator(f"{HISTORY} [data-text-version] h2").wait_for(state="visible")
+
+    page.locator(HISTORY).get_by_role("button", name=en("common.back")).first.click()
+    rows = page.locator(ROWS)
+    assert en("textHistory.oneChange") in rows.first.inner_text()
+    assert "March." in rows.first.inner_text()
+    app.shot(f"text-history-list-{name}")
+    app.check(f"the list, {name}", utilities=False)
+    rows.nth(1).click()
+    page.locator("[data-text-version-restore]").click()
+    page.get_by_text("We start in January.").locator("visible=true").first.wait_for(state="visible")
+    app.shot(f"text-restore-undo-{name}")
+    page.locator(TOAST_ACTION).click()
+    page.get_by_text("We start in March.").locator("visible=true").first.wait_for(state="visible")
+    assert "March" in app.record(MEETING_TITLE)["summary"]
+
+
+@pytest.mark.parametrize("opened", [WIDE, PHONE], indirect=True, ids=["desktop", "phone"])
+def test_only_the_changed_lines_of_a_transcript(opened, request):
+    app, other = opened
+    page, name = app.page, request.node.callspec.id
+    other.transcript(lambda s: (s[1].update(sentence=s[1]["sentence"] + " Added words."), s[3].update(speaker="Somebody new")))
+    app.open()
+    if name == "phone":
+        page.get_by_text(en("transcription.title"), exact=True).locator("visible=true").first.click()
+    _click_line(app, "transcript")
+    assert page.locator(f"{CHANGES} ins").all_inner_texts() == ["Added words.", "Somebody new"]
+    segments = json.loads(app.record(MEETING_TITLE)["transcription"])
+    assert page.locator(f"{CHANGES} .text-diff__line").count() < len(segments)
+    app.shot(f"text-changes-transcript-{name}")
+    app.check(f"changes of a transcript, {name}", utilities=False)
+
+
+def test_an_edit_on_the_page_shows_the_line_at_once(opened):
+    app, _ = opened
+    _edit_first_segment(app, "My sentence.")
+    app.page.locator('[data-asr-action="save-close"]').click()
+    app.page.locator(EDITOR_TEXT).first.wait_for(state="detached")
+    _click_line(app, "transcript")
+    assert "My sentence." in app.page.locator(f"{CHANGES} ins").first.inner_text()
+
+
+def test_undo_does_not_disturb_an_editor_that_was_opened_meanwhile(opened):
+    app, other = opened
+    page = app.page
+    other.summary("Second text.")
+    page.locator('[data-history="summary"]').click()
+    page.locator(ROWS).nth(1).click()
+    page.locator("[data-text-version-restore]").click()
+    page.locator(TOAST_ACTION).wait_for(state="visible")
+    page.locator(f'[title="{en("buttons.editSummary")}"]:visible').first.click()
+    editor = page.locator("#rightMainColumn .CodeMirror")
+    editor.click()
+    page.keyboard.type("Mine. ")
+    page.locator(TOAST_ACTION).click()
+    page.locator("#toastContainer").get_by_text(en("textHistory.undoneToast")).wait_for(state="visible")
+    assert "Mine." in editor.inner_text()
+    page.get_by_role("button", name=en("buttons.save"), exact=True).click()
+    _answer(app, "alternate")
+    page.locator("#rightMainColumn").get_by_text("Second text.").wait_for(state="visible")
+    app.problems.reset()
+
+
 def test_without_the_setting_there_is_no_history(browser):
     app = App(browser)
     app.open()
     assert app.page.locator("[data-history]").count() == 0
+    assert app.page.locator(LINE).count() == 0
     app.check("no history")
     app.close()

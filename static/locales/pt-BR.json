@@ -3612,12 +3612,12 @@
   "textHistory": {
     "transcriptTitle": "Histórico da transcrição",
     "summaryTitle": "Histórico do resumo",
-    "editedBy": "Editado por {{name}}",
+    "editedBy": "Atualizado por {{name}}",
     "restoredBy": "Restaurado por {{name}}",
     "unsavedBy": "Alterações não salvas de {{name}}",
     "generatedTranscript": "Transcrito",
     "generatedSummary": "Resumo gerado",
-    "original": "Antes de o histórico ser ativado",
+    "original": "Primeira versão",
     "you": "você",
     "somebody": "outra pessoa",
     "current": "Atual",
@@ -3625,7 +3625,14 @@
     "restore": "Restaurar esta versão",
     "restoredToast": "A versão foi restaurada",
     "empty": "Ainda não há versões anteriores.",
-    "failed": "Não foi possível carregar o histórico"
+    "failed": "Não foi possível carregar o histórico",
+    "seeChanges": "Ver alterações",
+    "changes": "Alterações",
+    "fullText": "Texto completo",
+    "oneChange": "1 alteração",
+    "changeCount": "{{count}} alterações",
+    "sameText": "Nesta versão só mudaram os tempos ou a formatação.",
+    "undoneToast": "O texto anterior está de volta"
   },
   "textUpdates": {
     "transcriptBy": "Transcrição atualizada por {{name}}",

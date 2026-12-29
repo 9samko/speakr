@@ -109,7 +109,7 @@ The keyboard button in the toolbar lists all shortcuts.
 
 **Changes Made Elsewhere**: If the transcript changed after you opened it, for example because the recording was transcribed again or somebody else edited it, saving does not replace the newer text. Speakr asks what to do: **Keep editing** leaves your changes in the editor without saving them, **Load the new text** gives them up for the stored transcript, and **Save mine anyway** replaces the stored transcript with yours. Autosave pauses until you decide. The same question protects the speaker names dialog, the simple text editor and the summary.
 
-When your administrator has turned on `enable_live_updates`, an open recording shows such changes by itself within a few seconds. While you read, the new text is loaded in place with a short message, such as **Summary updated by Olga** or **Transcribed again**. While you edit that text, nothing changes under your hands: a message at the top of the editor offers **Load new version**. Loading it keeps your unsaved changes in the [history](#history) if that is turned on, and otherwise asks before it discards them.
+When your administrator has turned on `enable_live_updates`, an open recording shows such changes by itself within a few seconds. While you read, the new text is loaded in place with a short message, such as **Summary updated by Olga** or **Transcribed again**. If the [history](#history) is on, **See changes** in the message shows what is different. While you edit that text, nothing changes under your hands: a message at the top of the editor offers **Load new version**. Loading it keeps your unsaved changes in the [history](#history) if that is turned on, and otherwise asks before it discards them.
 
 The ASR editor maintains the JSON structure of your transcription, which is essential for features like speaker-based search, audio synchronization (clicking on text to jump to that point in the audio), and proper display in bubble view. When you save changes in the ASR editor, the system preserves all timing and speaker information while applying your corrections.
 
@@ -133,9 +133,11 @@ The ASR editor includes several quality-of-life features for working through lon
 
 ### History
 
-When your administrator has turned the history on, a clock button beside the Edit button of the transcript and of the summary opens the earlier versions. On a phone, both are in **Actions**. The list names who stored each version and when. An entry that Speakr made itself is shown as **Transcribed** or **Summary generated**.
+When your administrator has turned the history on, a clock button beside the Edit button of the transcript and of the summary opens the earlier versions. On a phone, both are in **Actions**. Once a text has changed, a line above it names who changed it last and when, and **See changes** leads straight to that change.
 
-Select a version to read it, and **Restore this version** to use it again. The text it replaces stays in the history, so restoring can be undone. When you choose **Load the new text** after a change made elsewhere, your own text is kept in the history as unsaved changes.
+The list names who stored each version, when, how much it changed and the first of its changes. An entry that Speakr made itself is shown as **Transcribed** or **Summary generated**, and a text saved through the API with the name of the API token.
+
+Select a version to see what it changed: added words are green, removed words are red and crossed out, and a transcript shows only the changed lines with the lines around them. **Full text** shows the whole version. **Restore this version** uses it again. The text it replaces stays in the history, and **Undo** in the message that follows brings it back, unless the text was changed again in the meantime. When you choose **Load the new text** after a change made elsewhere, your own text is kept in the history as unsaved changes.
 
 - Each save is a version. Autosaves that follow each other within ten minutes are one version.
 - Everyone who can edit the recording can view and restore its versions. The name of an API token is shown only to the person it belongs to.

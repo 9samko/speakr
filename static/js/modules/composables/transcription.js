@@ -137,6 +137,7 @@ export function useTranscription(state, utils) {
             } else {
                 selectedRecording.value.transcription = content;
                 selectedRecording.value.transcription_version = data.recording?.transcription_version;
+                selectedRecording.value.text_changed = data.recording?.text_changed;
                 const index = recordings.value.findIndex(r => r.id === selectedRecording.value.id);
                 if (index !== -1) {
                     recordings.value[index].transcription = content;
