@@ -32,6 +32,8 @@ TEXT = "#leftMainColumn"
 @pytest.fixture(scope="module")
 def browser():
     with playwright_api.sync_playwright() as p:
+        # A sign-in kept from an earlier file may have ended
+        App.signed_in = None
         instance = p.chromium.launch()
         yield instance
         instance.close()
