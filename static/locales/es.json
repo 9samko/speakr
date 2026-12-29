@@ -3629,8 +3629,10 @@
     "seeChanges": "Ver cambios",
     "changes": "Cambios",
     "fullText": "Texto completo",
-    "oneChange": "1 cambio",
-    "changeCount": "{{count}} cambios",
+    "oneSpeaker": "1 nombre de hablante cambiado",
+    "speakerCount": "{{count}} nombres de hablantes cambiados",
+    "addedWords": "Palabras añadidas: {{count}}",
+    "removedWords": "Palabras eliminadas: {{count}}",
     "sameText": "En esta versión solo cambiaron los tiempos o el formato.",
     "undoneToast": "Se recuperó el texto anterior"
   },

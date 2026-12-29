@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { changeCount, updateMessage, versionIcon, versionLines, versionTitle, writerName } from './text-version-view.js';
+import { speakerChanges, speakerTurns, transcriptLines, turnColors, updateMessage, versionIcon, versionTitle, writerName } from './text-version-view.js';
 
 const t = (key, params) => (params ? `${key}(${params.name})` : key);
 const actor = (more = {}) => ({ kind: 'session', is_you: false, name: null, token: null, ...more });
@@ -36,25 +36,38 @@ describe('a version in the list', () => {
     });
 });
 
-describe('changeCount', () => {
-    const count = (changes) => changeCount(changes, (key, params) => (params ? `${key}(${params.count})` : key));
+describe('speakerChanges', () => {
+    const told = (changes) => speakerChanges(changes, (key, params) => (params ? `${key}(${params.count})` : key));
 
-    it('counts, and is empty when there is nothing to show', () => {
-        expect(count({ count: 1 })).toBe('textHistory.oneChange');
-        expect(count({ count: 3 })).toBe('textHistory.changeCount(3)');
-        expect(count({ count: 0 })).toBe('');
-        expect(count(null)).toBe('');
+    it('counts, and is empty when no speaker changed', () => {
+        expect(told({ speakers: 1 })).toBe('textHistory.oneSpeaker');
+        expect(told({ speakers: 13 })).toBe('textHistory.speakerCount(13)');
+        expect(told({ speakers: 0 })).toBe('');
+        expect(told(null)).toBe('');
     });
 });
 
-describe('versionLines', () => {
-    it('joins consecutive segments of one speaker', () => {
+describe('the turns of a transcript', () => {
+    const line = (speaker, text, old) => ({ speaker, old_speaker: old, parts: [{ op: 'same', text }] });
+
+    it('joins consecutive lines of one speaker', () => {
         const segments = [['A', 'One.'], ['A', 'Two.'], ['B', 'Three.']].map(([speaker, sentence]) => ({ speaker, sentence }));
-        expect(versionLines(JSON.stringify(segments))).toEqual([{ speaker: 'A', text: 'One. Two.' }, { speaker: 'B', text: 'Three.' }]);
+        const turns = speakerTurns(transcriptLines(JSON.stringify(segments)));
+        expect(turns.map((turn) => [turn.speaker, turn.lines.map((l) => l.parts[0].text)])).toEqual([['A', ['One.', 'Two.']], ['B', ['Three.']]]);
+    });
+
+    it('keeps a changed speaker and a gap apart', () => {
+        const turns = speakerTurns([line('A', '1'), line('A', '2', 'B'), { skipped: 3 }, line('A', '3')]);
+        expect(turns.map((turn) => turn.skipped || [turn.speaker, turn.oldSpeaker])).toEqual([['A', ''], ['A', 'B'], 3, ['A', '']]);
     });
 
     it('is null for a text without segments', () => {
-        for (const text of [null, '', 'Plain text', '{"a":1}']) expect(versionLines(text)).toBeNull();
+        for (const text of [null, '', 'Plain text', '{"a":1}']) expect(transcriptLines(text)).toBeNull();
+    });
+
+    it('uses the colors of the open transcript', () => {
+        const colors = turnColors(speakerTurns([line('A', '1', 'B')]), { A: 'speaker-color-1' });
+        expect(colors).toEqual({ A: 'speaker-color-1', B: 'speaker-color-2' });
     });
 });
 

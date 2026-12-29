@@ -202,7 +202,7 @@ def listed(session, recording, field, viewer):
         is_current = not current_found and row.origin != 'unsaved' and row.version == current
         current_found = current_found or is_current
         out.append({**_facts(row, names[row.id]), 'current': is_current,
-                    'changes': overview(previous.content, row.content, by_line=field == 'transcript') if previous else None})
+                    'changes': overview(previous.content, row.content) if previous else None})
     return out
 
 

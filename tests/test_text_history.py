@@ -315,8 +315,8 @@ def test_the_list_tells_what_each_version_changed(history):
     assert client.post(f"{url}/summary", json={"content": "We start in May."}).status_code == 201
     unsaved, edited, original = _versions(client, rec)
     # Unsaved edits are compared with the text they were given up for
-    assert unsaved["changes"] == {"count": 1, "removed": "March.", "added": "May."}
-    assert edited["changes"] == {"count": 1, "removed": "January.", "added": "March."}
+    assert unsaved["changes"] == {"added": 1, "removed": 1, "speakers": 0}
+    assert edited["changes"] == {"added": 1, "removed": 1, "speakers": 0}
     assert original["changes"] is None
     parts = client.get(f"{url}/{edited['id']}").get_json()["changes"][0]["parts"]
     assert [p["op"] for p in parts] == ["same", "removed", "added"]

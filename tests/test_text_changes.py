@@ -38,13 +38,13 @@ def test_only_the_changed_segments_of_a_transcript_are_shown():
     shown = details(_transcript(*rows), _transcript(*changed))
     assert [s.get("skipped") for s in shown] == [3, None, None, None, 3]
     assert _marked(shown[2]["parts"]) == "Sentence [-4-] [+four+]"
-    assert overview(_transcript(*rows), _transcript(*changed), by_line=True) == {"count": 1, "removed": "4", "added": "four"}
+    assert overview(_transcript(*rows), _transcript(*changed)) == {"added": 1, "removed": 1, "speakers": 0}
 
 
 def test_a_new_speaker_is_a_change():
     old, new = _transcript(("Anna", "Hi", 0, 1)), _transcript(("Ben", "Hi", 0, 1))
-    assert details(old, new) == [{"speaker": "Ben", "old_speaker": "Anna", "parts": [{"op": "same", "text": "Hi"}]}]
-    assert overview(old, new, by_line=True) == {"count": 1, "removed": "Anna", "added": "Ben"}
+    assert details(old, new) == [{"speaker": "Ben", "old_speaker": "Anna", "block": None, "parts": [{"op": "same", "text": "Hi"}]}]
+    assert overview(old, new) == {"added": 0, "removed": 0, "speakers": 1}
 
 
 def test_segments_are_paired_by_time():
@@ -60,27 +60,24 @@ def test_lines_of_a_summary_are_paired_by_their_words():
     assert [_marked(s["parts"]) for s in details(old, new)] == [
         "Plan", "[+A new first point.+]", "The site starts in [-January.-] [+March.+]",
         "The client sends the texts [-soon.-] [+on Friday.+]"]
-    assert overview(old, new, by_line=False) == {"count": 3, "removed": "", "added": "A new first point."}
+    assert [s["block"] for s in details(old, new)] == ["h3", "p", "p", "p"]
+    assert overview(old, new) == {"added": 7, "removed": 2, "speakers": 0}
 
 
 def test_nothing_to_show_when_only_times_or_formatting_changed():
     old, new = _transcript(("A", "Hi", 0, 1)), _transcript(("A", "Hi", 0, 2))
     assert details(old, new) == [] == details("One\n- Two", "# One\n\n* **Two**\n")
-    assert overview(old, new, by_line=True) == {"count": 0, "removed": "", "added": ""}
-
-
-def test_an_excerpt_is_short():
-    assert len(overview("", "word " * 100, by_line=False)["added"]) <= 90
+    assert overview(old, new) == {"added": 0, "removed": 0, "speakers": 0}
 
 
 def test_a_transcript_from_plain_text_to_segments():
-    assert overview("Hello there", _transcript(("A", "Hello there", 0, 1)), by_line=True)["added"] == "A"
-    assert overview("not json [", "[1, 2]", by_line=True)["count"] == 1
+    assert overview("Hello there", _transcript(("A", "Hello there", 0, 1)))["speakers"] == 1
+    assert overview("not json [", "[1, 2]") == {"added": 2, "removed": 3, "speakers": 0}
 
 
 def test_a_long_transcript_of_repeated_lines_is_compared_quickly():
     old = [("A", "Hm.", i, i + 1) for i in range(1500)]
     new = [("A", "Hm." if i % 2 else "Yes.", i, i + 1) for i in range(1500)]
     started = time.monotonic()
-    assert overview(_transcript(*old), _transcript(*new), by_line=True) == {"count": 750, "removed": "Hm.", "added": "Yes."}
+    assert overview(_transcript(*old), _transcript(*new)) == {"added": 750, "removed": 750, "speakers": 0}
     assert time.monotonic() - started < 2

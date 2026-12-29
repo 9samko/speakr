@@ -3629,8 +3629,10 @@
     "seeChanges": "Skatīt izmaiņas",
     "changes": "Izmaiņas",
     "fullText": "Pilns teksts",
-    "oneChange": "1 izmaiņa",
-    "changeCount": "Izmaiņas: {{count}}",
+    "oneSpeaker": "Mainīts 1 runātāja vārds",
+    "speakerCount": "Mainīti runātāju vārdi: {{count}}",
+    "addedWords": "Pievienoti vārdi: {{count}}",
+    "removedWords": "Noņemti vārdi: {{count}}",
     "sameText": "Šajā versijā mainījās tikai laiki vai formatējums.",
     "undoneToast": "Iepriekšējais teksts ir atgriezts"
   },

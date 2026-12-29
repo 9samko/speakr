@@ -1,5 +1,9 @@
 <!-- History of a transcript or summary (composables/text-versions.js): the
-     list of versions, then what the chosen one changed and its full text. -->
+     list of versions, then what the chosen one changed and its full text. A
+     transcript has the turns of its page (themes/default/transcript-turn.html). -->
+{# How much a version changed: the words added and removed, and the speaker names #}
+{% macro change_size(version) %}<span v-if="{{ version }}.changes" class="text-change-size" data-text-change-size><span v-if="{{ version }}.changes.added" class="is-added" :aria-label="t('textHistory.addedWords', { count: {{ version }}.changes.added })" :title="t('textHistory.addedWords', { count: {{ version }}.changes.added })" v-text="`+${ {{- version }}.changes.added}`"></span><span v-if="{{ version }}.changes.removed" class="is-removed" :aria-label="t('textHistory.removedWords', { count: {{ version }}.changes.removed })" :title="t('textHistory.removedWords', { count: {{ version }}.changes.removed })" v-text="`−${ {{- version }}.changes.removed}`"></span><span v-if="textVersionSpeakerChanges({{ version }})" v-text="textVersionSpeakerChanges({{ version }})"></span></span>{% endmacro %}
+{% macro diff_parts(line) %}<template v-for="(part, place) in {{ line }}.parts" :key="place"><del v-if="part.op === 'removed'" v-text="part.text"></del><ins v-else-if="part.op === 'added'" v-text="part.text"></ins><span v-else v-text="part.text"></span></template>{% endmacro %}
 <div v-if="textHistory" @click.self="closeTextHistory" class="modal-overlay" data-text-history>
     <div class="modal-panel modal-panel--bottom-sheet" :class="textHistory.version ? 'modal-panel--lg' : 'modal-panel--sm'"
          role="dialog" aria-modal="true" aria-labelledby="textHistoryTitle" @keydown.esc="closeTextHistory">
@@ -12,49 +16,56 @@
                     : (textHistory.field === 'summary' ? t('textHistory.summaryTitle') : t('textHistory.transcriptTitle'))"></h3>
             <button type="button" @click="closeTextHistory" class="modal-close" :title="t('buttons.close')" :aria-label="t('buttons.close')"><i class="fas fa-times" aria-hidden="true"></i></button>
         </div>
-        <div class="modal-body">
+        <div class="modal-body" :class="{ 'text-version-body': textHistory.version }">
             <div v-if="textHistory.version" data-text-version>
                 <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-                    <span class="t-meta" v-text="formatDisplayDate(textHistory.version.created_at)"></span>
-                    <div v-if="textHistory.changes" class="seg seg--sm" role="group" :aria-label="t('textHistory.changes')">
-                        <button type="button" class="seg__item" :class="{ 'is-active': textHistory.view === 'changes' }" data-text-version-view="changes"
-                                :aria-pressed="textHistory.view === 'changes' ? 'true' : 'false'" @click="textHistory.view = 'changes'" v-text="t('textHistory.changes')"></button>
-                        <button type="button" class="seg__item" :class="{ 'is-active': textHistory.view === 'text' }" data-text-version-view="text"
-                                :aria-pressed="textHistory.view === 'text' ? 'true' : 'false'" @click="textHistory.view = 'text'" v-text="t('textHistory.fullText')"></button>
+                    <div class="t-meta"><div v-text="formatDisplayDate(textHistory.version.created_at)"></div>{{ change_size('textHistory.version') }}</div>
+                    <div v-if="textHistory.changes" :class="isMobile ? 'ph-seg' : 'seg seg--sm'" role="group" :aria-label="t('textHistory.changes')">
+                        <button v-for="view in ['changes', 'text']" :key="view" type="button" :class="{ 'seg__item': !isMobile, 'is-active': textHistory.view === view }"
+                                :data-text-version-view="view" :aria-pressed="textHistory.view === view ? 'true' : 'false'"
+                                @click="textHistory.view = view" v-text="view === 'changes' ? t('textHistory.changes') : t('textHistory.fullText')"></button>
                     </div>
                 </div>
-                <div v-if="textHistory.view === 'changes'" class="text-diff" data-text-version-changes>
-                    <p v-if="!textHistory.changes.length" class="t-meta" v-text="t('textHistory.sameText')"></p>
-                    <template v-for="(line, index) in textHistory.changes" :key="index">
-                        <div v-if="line.skipped" class="text-diff__skipped" aria-hidden="true">⋯</div>
-                        <div v-else class="text-diff__line" dir="auto">
-                            <div v-if="line.speaker || line.old_speaker" class="t-body-strong"><del v-if="line.old_speaker" v-text="line.old_speaker"></del><ins v-if="line.old_speaker" v-text="line.speaker"></ins><span v-else v-text="line.speaker"></span></div>
-                            <template v-for="(part, place) in line.parts" :key="place"><del v-if="part.op === 'removed'" v-text="part.text"></del><ins v-else-if="part.op === 'added'" v-text="part.text"></ins><span v-else v-text="part.text"></span></template>
-                        </div>
-                    </template>
-                </div>
-                <div v-else-if="textVersionHtml" class="prose-flush" v-html="textVersionHtml"></div>
-                <template v-else-if="textVersionLines">
-                    <div v-for="(line, index) in textVersionLines" :key="index" class="mb-3" dir="auto">
-                        <div v-if="line.speaker" class="t-body-strong" v-text="line.speaker"></div>
-                        <div v-text="line.text"></div>
+                <div :data-text-version-changes="textHistory.view === 'changes' ? '' : null">
+                    <p v-if="textHistory.view === 'changes' && !textHistory.changes.length" class="t-meta" v-text="t('textHistory.sameText')"></p>
+                    <div v-else-if="textVersionTurns" class="transcription-simple-view text-diff">
+                        <template v-for="(turn, index) in textVersionTurns" :key="index">
+                            <div v-if="turn.skipped" class="text-diff__skipped" aria-hidden="true">⋯</div>
+                            <div v-else class="speaker-run">
+                                <div v-if="turn.speaker || turn.oldSpeaker" :class="['speaker-tablet', turn.color]">
+                                    <del v-if="turn.oldSpeaker" :class="turn.oldColor" v-text="turn.oldSpeaker"></del>
+                                    <span v-if="uiTheme === 'cards' && turn.speaker" class="spk-av" aria-hidden="true" v-text="turn.speaker.charAt(0).toUpperCase()"></span>
+                                    <component :is="turn.oldSpeaker ? 'ins' : 'span'" v-text="turn.speaker"></component>
+                                </div>
+                                <div v-for="(line, place) in turn.lines" :key="place" class="speaker-segment">
+                                    <div class="speaker-text" dir="auto">{{ diff_parts('line') }}</div>
+                                </div>
+                            </div>
+                        </template>
                     </div>
-                </template>
-                <div v-else class="whitespace-pre-wrap" dir="auto" v-text="textHistory.content"></div>
+                    <div v-else-if="textHistory.view === 'changes'" class="prose-flush text-diff">
+                        <template v-for="(line, index) in textHistory.changes" :key="index">
+                            <div v-if="line.skipped" class="text-diff__skipped" aria-hidden="true">⋯</div>
+                            <ul v-else-if="line.block === 'li'"><li dir="auto">{{ diff_parts('line') }}</li></ul>
+                            <component v-else :is="line.block || 'p'" dir="auto">{{ diff_parts('line') }}</component>
+                        </template>
+                    </div>
+                    <div v-else-if="textVersionHtml" class="prose-flush" v-html="textVersionHtml"></div>
+                    <div v-else class="whitespace-pre-wrap" dir="auto" v-text="textHistory.content"></div>
+                </div>
             </div>
             <div v-else-if="!textHistory.versions" class="text-center py-4"><div class="spinner spinner--lg mx-auto"></div></div>
             <p v-else-if="!textHistory.versions.length" class="t-meta text-center py-4" v-text="t('textHistory.empty')"></p>
             <div v-else class="space-y-1">
                 <button v-for="version in textHistory.versions" :key="version.id" type="button" data-text-version-row
                         @click="showTextVersion(version)" :disabled="textHistory.busy"
-                        class="w-full flex items-center gap-3 px-3 py-2 rounded-md text-left transition-colors"
-                        :class="version.current ? 'bg-[var(--bg-accent)]' : 'hover:bg-[var(--bg-tertiary)]'">
+                        class="w-full flex items-center gap-3 px-3 py-2 rounded-md text-left transition-colors hover:bg-[var(--bg-tertiary)]">
                     <i class="fas fa-fw text-sm flex-shrink-0" aria-hidden="true"
                        :class="[textVersionIcon(version), version.current ? 'text-[var(--text-accent)]' : 'text-[var(--text-muted)]']"></i>
                     <div class="min-w-0 flex-1">
                         <div class="t-body-strong" v-text="textVersionTitle(version)"></div>
-                        <div class="t-meta"><span v-text="formatDisplayDate(version.created_at)"></span><span v-if="textVersionChangeCount(version)" v-text="` · ${textVersionChangeCount(version)}`"></span></div>
-                        <div v-if="textVersionChangeCount(version)" class="text-diff text-diff--excerpt" dir="auto"><del v-if="version.changes.removed" v-text="version.changes.removed"></del><ins v-if="version.changes.added" v-text="version.changes.added"></ins></div>
+                        <div class="t-meta" v-text="formatDisplayDate(version.created_at)"></div>
+                        <div class="t-meta">{{ change_size('version') }}</div>
                     </div>
                     <span v-if="version.current" class="pill-status pill-status--info" v-text="t('textHistory.current')"></span>
                     <span v-else-if="version.origin === 'unsaved'" class="pill-status pill-status--warn" v-text="t('textHistory.notSaved')"></span>
@@ -62,9 +73,8 @@
                 </button>
             </div>
         </div>
-        <div v-if="textHistory.version" class="modal-footer">
-            <button type="button" class="btn btn--ghost" @click="backToTextHistory" v-text="t('common.back')"></button>
-            <button v-if="!textHistory.version.current" type="button" class="btn btn--primary" data-text-version-restore
+        <div v-if="textHistory.version && !textHistory.version.current" class="modal-footer">
+            <button type="button" class="btn btn--primary" data-text-version-restore
                     :disabled="textHistory.busy" @click="restoreTextVersion">
                 <i class="fas fa-clock-rotate-left" aria-hidden="true"></i><span v-text="t('textHistory.restore')"></span>
             </button>

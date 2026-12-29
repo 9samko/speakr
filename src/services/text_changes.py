@@ -11,11 +11,11 @@ import re
 from collections import namedtuple
 from difflib import SequenceMatcher
 
-Line = namedtuple('Line', 'speaker text start end')
+# block: what a line of a summary is in Markdown, 'h3', 'li' or 'p'
+Line = namedtuple('Line', 'speaker text start end block', defaults=(None, None, None))
 
 # Unchanged lines shown around a change
 CONTEXT = 1
-EXCERPT_LENGTH = 90
 # Above these numbers of comparisons a text is replaced as a whole
 _MAX_PAIRS, _MAX_WORDS = 10_000, 4_000_000
 _SIMILAR = 0.4
@@ -26,9 +26,10 @@ def _number(value):
 
 
 def _plain(line):
-    """A line of Markdown as it reads on the page: without the marks of headings and bold, with a bullet."""
-    line = re.sub(r'^#+\s+', '', line.strip()).replace('**', '')
-    return re.sub(r'^[-*+]\s+', '• ', line).strip()
+    """A line of Markdown as it reads on the page, without the marks of headings, lists and bold text."""
+    mark = re.match(r'(#+|[-*+])\s+', line.strip())
+    text = line.strip()[mark.end() if mark else 0:].replace('**', '').strip()
+    return Line('', text, block='p' if not mark else 'h3' if mark[1].startswith('#') else 'li')
 
 
 def lines(content):
@@ -41,7 +42,7 @@ def lines(content):
         found = [Line(str(s.get('speaker') or ''), str(s.get('sentence') or s.get('text') or '').strip(),
                       _number(s.get('start_time')), _number(s.get('end_time'))) for s in segments]
     else:
-        found = [Line('', _plain(text), None, None) for text in (content or '').splitlines()]
+        found = [_plain(text) for text in (content or '').splitlines()]
     return [line for line in found if line.text]
 
 
@@ -142,39 +143,22 @@ def _parts(pair):
     return words(old.text if old else '', new.text if new else '')
 
 
-def _places(parts):
-    """How many places of a line changed: a replaced word is one, not a removal and an addition."""
-    return sum(1 for i, part in enumerate(parts)
-               if part['op'] != 'same' and (i == 0 or parts[i - 1]['op'] == 'same'))
-
-
-def _short(text):
-    text = ' '.join((text or '').split())
-    return text if len(text) <= EXCERPT_LENGTH else text[:EXCERPT_LENGTH - 1].rstrip() + '…'
-
-
-def overview(old, new, by_line):
-    """{'count', 'removed', 'added'}: how much changed, and the first change.
-
-    by_line counts changed lines (a transcript), otherwise changed places.
-    """
-    changed = [pair for pair in compare(old, new) if _is_changed(pair)]
-    if not changed:
-        return {'count': 0, 'removed': '', 'added': ''}
-    before, after = changed[0]
-    if before and after and before.text == after.text:
-        removed, added = before.speaker, after.speaker
-    else:
-        parts = _parts(changed[0])
-        first = next(i for i, part in enumerate(parts) if part['op'] != 'same')
-        here = {part['op']: part['text'] for part in parts[first:first + 2]}
-        removed, added = here.get('removed'), here.get('added')
-    count = len(changed) if by_line else sum(_places(_parts(pair)) for pair in changed)
-    return {'count': count, 'removed': _short(removed), 'added': _short(added)}
+def overview(old, new):
+    """{'added', 'removed', 'speakers'}: the words that came and went, and the lines that got another speaker."""
+    count = {'added': 0, 'removed': 0, 'speakers': 0}
+    for pair in compare(old, new):
+        if not _is_changed(pair):
+            continue
+        before, after = pair
+        count['speakers'] += bool(before and after and before.speaker != after.speaker)
+        for part in _parts(pair):
+            if part['op'] != 'same':
+                count[part['op']] += len(part['text'].split())
+    return count
 
 
 def details(old, new):
-    """The changed lines with their surroundings: [{'speaker', 'old_speaker', 'parts'} or {'skipped': lines}]."""
+    """The changed lines with their surroundings: [{'speaker', 'old_speaker', 'block', 'parts'} or {'skipped': lines}]."""
     pairs = compare(old, new)
     shown = set()
     for i, pair in enumerate(pairs):
@@ -190,6 +174,6 @@ def details(old, new):
             continue
         before, after = pair
         line = after or before
-        out.append({'speaker': line.speaker, 'parts': _parts(pair),
+        out.append({'speaker': line.speaker, 'block': line.block, 'parts': _parts(pair),
                     'old_speaker': before.speaker if before and before.speaker != line.speaker else None})
     return out

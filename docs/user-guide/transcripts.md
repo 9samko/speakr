@@ -135,7 +135,7 @@ The ASR editor includes several quality-of-life features for working through lon
 
 When your administrator has turned the history on, a clock button beside the Edit button of the transcript and of the summary opens the earlier versions. On a phone, both are in **Actions**. Once a text has changed, a line above it names who changed it last and when, and **See changes** leads straight to that change.
 
-The list names who stored each version, when, how much it changed and the first of its changes. An entry that Speakr made itself is shown as **Transcribed** or **Summary generated**, and a text saved through the API with the name of the API token.
+The list names who stored each version and when, how many words it added (**+**) and removed (**−**), and how many lines got another speaker name. An entry that Speakr made itself is shown as **Transcribed** or **Summary generated**, and a text saved through the API with the name of the API token.
 
 Select a version to see what it changed: added words are green, removed words are red and crossed out, and a transcript shows only the changed lines with the lines around them. **Full text** shows the whole version. **Restore this version** uses it again. The text it replaces stays in the history, and **Undo** in the message that follows brings it back, unless the text was changed again in the meantime. When you choose **Load the new text** after a change made elsewhere, your own text is kept in the history as unsaved changes.
 

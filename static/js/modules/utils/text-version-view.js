@@ -27,27 +27,49 @@ export function versionIcon(version, field) {
     return version.actor.kind === 'session' ? 'fa-pen' : 'fa-robot';
 }
 
-/** How many changes a version made; '' for the first one and when only times or formatting changed. */
-export function changeCount(changes, t) {
-    if (!changes || !changes.count) return '';
-    return changes.count === 1 ? t('textHistory.oneChange') : t('textHistory.changeCount', { count: changes.count });
+/** "13 speaker names changed" of a version; '' without one. */
+export function speakerChanges(changes, t) {
+    if (!changes || !changes.speakers) return '';
+    return changes.speakers === 1 ? t('textHistory.oneSpeaker') : t('textHistory.speakerCount', { count: changes.speakers });
 }
 
-/** The segments of a stored transcript, or null for a text without speakers. */
-export function versionLines(content) {
+/** The segments of a stored transcript as unchanged lines, or null for a text without segments. */
+export function transcriptLines(content) {
     if (!content) return null;
     let segments;
     try { segments = JSON.parse(content); } catch (e) { return null; }
     if (!Array.isArray(segments)) return null;
-    const lines = [];
-    for (const segment of segments) {
-        const speaker = segment.speaker || '';
-        const last = lines[lines.length - 1];
-        // Consecutive segments of one speaker read as one paragraph
-        if (last && last.speaker === speaker) last.text += ` ${segment.sentence || ''}`;
-        else lines.push({ speaker, text: segment.sentence || '' });
+    return segments.map((segment) => ({ speaker: segment.speaker || '', parts: [{ op: 'same', text: segment.sentence || '' }] }));
+}
+
+/**
+ * The turns of a transcript, as its page shows them: [{ speaker, oldSpeaker,
+ * lines } or { skipped }]. Consecutive lines of one speaker are one turn; a
+ * line that got another speaker starts a turn of its own.
+ */
+export function speakerTurns(lines) {
+    const turns = [];
+    for (const line of lines) {
+        const last = turns[turns.length - 1];
+        const oldSpeaker = line.old_speaker || '';
+        if (line.skipped) turns.push({ skipped: line.skipped });
+        else if (last && !last.skipped && last.speaker === line.speaker && last.oldSpeaker === oldSpeaker) last.lines.push(line);
+        else turns.push({ speaker: line.speaker, oldSpeaker, lines: [line] });
     }
-    return lines;
+    return turns;
+}
+
+const SPEAKER_COLORS = 16;
+
+/** The color class of each speaker: that of the open transcript, else the next free one. */
+export function turnColors(turns, known) {
+    const colors = { ...known };
+    for (const { speaker, oldSpeaker } of turns) {
+        for (const name of [speaker, oldSpeaker]) {
+            if (name && !colors[name]) colors[name] = `speaker-color-${(Object.keys(colors).length % SPEAKER_COLORS) + 1}`;
+        }
+    }
+    return colors;
 }
 
 /** One message for the changes ({ field, origin, actor }) an open page takes over; '' when there is none to tell. */

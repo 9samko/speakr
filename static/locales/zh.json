@@ -3629,8 +3629,10 @@
     "seeChanges": "查看更改",
     "changes": "更改",
     "fullText": "全文",
-    "oneChange": "1 处更改",
-    "changeCount": "{{count}} 处更改",
+    "oneSpeaker": "更改了 1 个说话人姓名",
+    "speakerCount": "更改了 {{count}} 个说话人姓名",
+    "addedWords": "新增词数：{{count}}",
+    "removedWords": "删除词数：{{count}}",
     "sameText": "此版本仅更改了时间或格式。",
     "undoneToast": "已恢复之前的文本"
   },

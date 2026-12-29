@@ -228,8 +228,7 @@ def test_the_page_leads_to_the_last_change_and_a_restore_can_be_undone(opened, r
 
     page.locator(HISTORY).get_by_role("button", name=en("common.back")).first.click()
     rows = page.locator(ROWS)
-    assert en("textHistory.oneChange") in rows.first.inner_text()
-    assert "March." in rows.first.inner_text()
+    assert rows.first.locator("[data-text-change-size]").inner_text().split() == ["+1", "−1"]
     app.shot(f"text-history-list-{name}")
     app.check(f"the list, {name}", utilities=False)
     rows.nth(1).click()
@@ -251,8 +250,16 @@ def test_only_the_changed_lines_of_a_transcript(opened, request):
         page.get_by_text(en("transcription.title"), exact=True).locator("visible=true").first.click()
     _click_line(app, "transcript")
     assert page.locator(f"{CHANGES} ins").all_inner_texts() == ["Added words.", "Somebody new"]
+    # The turns look as on the page: the speaker has the same color there
+    tablet = page.locator(f"{CHANGES} .speaker-tablet").first
+    color = "(el) => [...el.classList].find((name) => name.startsWith('speaker-color-'))"
+    name_there = tablet.inner_text().split()[-1]
+    on_page = page.locator(".speaker-run:not([data-text-history] *) .speaker-tablet", has_text=name_there).first
+    assert tablet.evaluate(color) == on_page.evaluate(color)
+    size = page.locator("[data-text-version] [data-text-change-size]").inner_text()
+    assert "+2" in size and en("textHistory.oneSpeaker") in size
     segments = json.loads(app.record(MEETING_TITLE)["transcription"])
-    assert page.locator(f"{CHANGES} .text-diff__line").count() < len(segments)
+    assert page.locator(f"{CHANGES} .speaker-text").count() < len(segments)
     app.shot(f"text-changes-transcript-{name}")
     app.check(f"changes of a transcript, {name}", utilities=False)
 

@@ -8,7 +8,7 @@
 import { createApiClient } from '../utils/api.js';
 import { canEditRecording } from '../utils/recording-rules.js';
 import { reloadRecording } from '../utils/text-conflict.js';
-import { changeCount, versionIcon, versionLines, versionTitle } from '../utils/text-version-view.js';
+import { speakerChanges, speakerTurns, transcriptLines, turnColors, versionIcon, versionTitle } from '../utils/text-version-view.js';
 
 // Time to notice and use the Undo button
 const UNDO_MS = 10000;
@@ -17,7 +17,7 @@ const UNDO_MS = 10000;
 export function useTextVersions(state, utils) {
     const { ref, computed, watch } = Vue;
     const { t, showToast } = utils;
-    const { selectedRecording, csrfToken } = state;
+    const { selectedRecording, csrfToken, speakerColorMap } = state;
     const api = createApiClient(csrfToken);
 
     // { recordingId, field, versions, version, content, changes, view, busy } or null (closed).
@@ -27,7 +27,15 @@ export function useTextVersions(state, utils) {
         const recording = selectedRecording.value;
         return !!(recording && recording.text_history && !recording.incognito && canEditRecording(recording));
     });
-    const textVersionLines = computed(() => versionLines(textHistory.value?.content));
+    // A transcript in the turns its page has, its changes or all of it; null for another text
+    const textVersionTurns = computed(() => {
+        const { field, content, changes, view } = textHistory.value || {};
+        const lines = field === 'transcript' ? transcriptLines(content) : null;
+        if (!lines) return null;
+        const turns = speakerTurns(view === 'changes' ? changes : lines);
+        const colors = turnColors(turns, speakerColorMap.value);
+        return turns.map((turn) => ({ ...turn, color: colors[turn.speaker], oldColor: colors[turn.oldSpeaker] }));
+    });
     const textVersionHtml = computed(() => (textHistory.value?.field === 'summary' && textHistory.value.content
         ? window.renderMarkdownSafe(textHistory.value.content) : ''));
 
@@ -132,10 +140,10 @@ export function useTextVersions(state, utils) {
     };
 
     return {
-        textHistory, canOpenTextHistory, textVersionLines, textVersionHtml, textChangeLine,
+        textHistory, canOpenTextHistory, textVersionTurns, textVersionHtml, textChangeLine,
         openTextHistory, openLastTextChange, closeTextHistory, showTextVersion, backToTextHistory, restoreTextVersion,
         textVersionTitle: (version) => versionTitle(version, textHistory.value?.field, t),
         textVersionIcon: (version) => versionIcon(version, textHistory.value?.field),
-        textVersionChangeCount: (version) => changeCount(version.changes, t),
+        textVersionSpeakerChanges: (version) => speakerChanges(version.changes, t),
     };
 }
