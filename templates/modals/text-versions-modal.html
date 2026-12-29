@@ -20,7 +20,7 @@
             <div v-if="!textHistory.version" class="mb-3" :class="isMobile ? 'ph-seg text-history-texts' : 'seg seg--sm'" role="group" :aria-label="t('textHistory.title')">
                 <button v-for="field in ['summary', 'transcript']" :key="field" type="button" :class="{ 'seg__item': !isMobile, 'is-active': textHistory.field === field }"
                         :data-text-history-field="field" :aria-pressed="textHistory.field === field ? 'true' : 'false'"
-                        @click="openTextHistory(field)" v-text="field === 'summary' ? t('summary.title') : t('transcription.title')"></button>
+                        @click="textHistory.field = field" v-text="field === 'summary' ? t('summary.title') : t('transcription.title')"></button>
             </div>
             <div v-if="textHistory.version" data-text-version>
                 <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
@@ -60,9 +60,12 @@
                 </div>
             </div>
             <div v-else-if="!textHistory.versions" class="text-center py-4"><div class="spinner spinner--lg mx-auto"></div></div>
-            <p v-else-if="!textHistory.versions.length" class="t-meta text-center py-4" v-text="t('textHistory.empty')"></p>
-            <div v-else class="space-y-1">
-                <button v-for="version in textHistory.versions" :key="version.id" type="button" data-text-version-row
+            <!-- Both lists lie on each other, so that the switch does not change the height -->
+            <div v-else class="text-history-lists">
+              <div v-for="(versions, field) in textHistory.versions" :key="field" class="space-y-1" :data-text-history-list="field"
+                   :class="{ invisible: textHistory.field !== field }">
+                <p v-if="!versions.length" class="t-meta text-center py-4" v-text="t('textHistory.empty')"></p>
+                <button v-for="version in versions" :key="version.id" type="button" data-text-version-row
                         @click="showTextVersion(version)" :disabled="textHistory.busy"
                         class="w-full flex items-center gap-3 px-3 py-2 rounded-md text-left transition-colors hover:bg-[var(--bg-tertiary)]">
                     <i class="fas fa-fw text-sm flex-shrink-0" aria-hidden="true"
@@ -76,6 +79,7 @@
                     <span v-else-if="version.origin === 'unsaved'" class="pill-status pill-status--warn" v-text="t('textHistory.notSaved')"></span>
                     <i class="fas fa-chevron-right text-xs text-[var(--text-muted)]" aria-hidden="true"></i>
                 </button>
+              </div>
             </div>
         </div>
         <div v-if="textHistory.version && !textHistory.version.current" class="modal-footer">

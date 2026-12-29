@@ -31,7 +31,7 @@ PHONE = {"width": 390, "height": 844}
 # Wide enough for the buttons of a tab beside its name (utils/tabs-bar-fit.js)
 WIDE = {"width": 1700, "height": 900}
 HISTORY = "[data-text-history]"
-ROWS = f"{HISTORY} [data-text-version-row]"
+ROWS = f"{HISTORY} [data-text-history-list]:not(.invisible) [data-text-version-row]"
 LINE = "[data-text-change]"
 CHANGES = f"{HISTORY} [data-text-version-changes]"
 TOAST_ACTION = "#toastContainer .toast__action"
@@ -193,9 +193,17 @@ def test_the_history_on_a_phone(opened):
     # One entry for both texts, with a switch
     pressed = page.locator(f'{HISTORY} [data-text-history-field][aria-pressed="true"]')
     assert pressed.get_attribute("data-text-history-field") == "summary"
+    # which does not move the sheet, not even for a moment
+    page.evaluate("""() => {
+        const panel = document.querySelector('[data-text-history] .modal-panel');
+        window.heights = new Set();
+        new ResizeObserver(() => window.heights.add(panel.offsetHeight)).observe(panel);
+    }""")
     for field in ("transcript", "summary"):
         page.locator(f'[data-text-history-field="{field}"]').click()
-        page.locator(f'{HISTORY} [data-text-history-field="{field}"][aria-pressed="true"]').wait_for()
+        page.locator(f'[data-text-history-list="{field}"]').wait_for(state="visible")
+    page.wait_for_timeout(300)
+    assert page.evaluate("() => window.heights.size") == 1
     page.locator(ROWS).nth(1).wait_for(state="visible")
     app.shot("text-history-phone")
     page.locator(ROWS).nth(1).click()

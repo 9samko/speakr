@@ -12,17 +12,19 @@ import { speakerChanges, speakerTurns, transcriptLines, turnColors, versionIcon,
 
 // Time to notice and use the Undo button
 const UNDO_MS = 10000;
+const SPINNER_AFTER_MS = 400;
 
 /** utils.isEditingText, set by the app, tells whether an editor of the recording is open. */
 export function useTextVersions(state, utils) {
-    const { ref, computed, watch } = Vue;
+    const { ref, reactive, computed, watch } = Vue;
     const { t, showToast } = utils;
     const { selectedRecording, csrfToken, speakerColorMap } = state;
     const api = createApiClient(csrfToken);
 
     // { recordingId, field, versions, version, content, changes, view, busy } or null (closed).
-    // view is 'changes' or 'text'; changes is null for the first version.
+    // versions has the lists of both texts. view is 'changes' or 'text'; changes is null for the first version.
     const textHistory = ref(null);
+    let opening = null;
     const canOpenTextHistory = computed(() => {
         const recording = selectedRecording.value;
         return !!(recording && recording.text_history && !recording.incognito && canEditRecording(recording));
@@ -52,14 +54,14 @@ export function useTextVersions(state, utils) {
     };
 
     /** Send a request about the versions of a recording. Resolves to null when it failed; the error is shown here. */
-    const send = async (recordingId, request) => {
+    const send = async (recordingId, request, quiet = false) => {
         try {
             const response = await request(`/api/recordings/${recordingId}/text_versions`);
             const data = await response.json();
             if (!response.ok) throw new Error(data.error || t('textHistory.failed'));
             return data;
         } catch (error) {
-            showToast(error.message, 'fa-exclamation-circle', 5000, 'error');
+            if (!quiet) showToast(error.message, 'fa-exclamation-circle', 5000, 'error');
             return null;
         }
     };
@@ -73,33 +75,50 @@ export function useTextVersions(state, utils) {
         return textHistory.value === dialog ? data : null;
     };
 
-    const closeTextHistory = () => { textHistory.value = null; };
+    const closeTextHistory = () => {
+        opening = null;
+        textHistory.value = null;
+    };
+
+    const versionView = (version, { content, changes }) => ({ version, content, changes, view: changes ? 'changes' : 'text' });
 
     const showTextVersion = async (version) => {
         const data = await ask((url) => api.get(`${url}/${version.id}`));
-        if (!data) return;
-        Object.assign(textHistory.value, {
-            version, content: data.content, changes: data.changes, view: data.changes ? 'changes' : 'text',
-        });
+        if (data) Object.assign(textHistory.value, versionView(version, data));
     };
 
-    /** field: 'transcript' or 'summary'. With lastChange it opens at what the stored text changed. */
+    /**
+     * field: 'transcript' or 'summary'. With lastChange it opens at what the stored text changed.
+     * Both lists are loaded before the dialog is shown, so that it never changes its height under
+     * the finger; only when that takes long, it is shown with a spinner.
+     */
     const openTextHistory = async (field, { lastChange = false } = {}) => {
         if (!canOpenTextHistory.value) return;
-        textHistory.value = {
-            recordingId: selectedRecording.value.id, field, versions: null,
-            version: null, content: null, changes: null, view: 'text', busy: false,
-        };
-        const dialog = textHistory.value;
-        const data = await ask((url) => api.get(`${url}/${field}`));
-        if (!data) {
-            // Not when the other text was chosen meanwhile
-            if (textHistory.value === dialog) closeTextHistory();
-            return;
+        const recordingId = selectedRecording.value.id;
+        const dialog = reactive({
+            recordingId, field, versions: null, version: null, content: null, changes: null, view: 'text', busy: false,
+        });
+        opening = dialog;
+        // Not after another recording or another history was opened
+        const wanted = () => opening === dialog && selectedRecording.value?.id === recordingId;
+        const slow = setTimeout(() => { if (wanted()) textHistory.value = dialog; }, SPINNER_AFTER_MS);
+        const list = (name, quiet) => send(recordingId, (url) => api.get(`${url}/${name}`), quiet);
+        const [transcript, summary] = await Promise.all([list('transcript'), list('summary', true)]);
+        let shown = {};
+        if (transcript && summary) {
+            shown.versions = { transcript: transcript.versions, summary: summary.versions };
+            const current = lastChange && shown.versions[field].find((version) => version.current);
+            const data = current && await send(recordingId, (url) => api.get(`${url}/${current.id}`));
+            if (data) Object.assign(shown, versionView(current, data));
+        } else {
+            shown = null;
+            if (transcript) showToast(t('textHistory.failed'), 'fa-exclamation-circle', 5000, 'error');
         }
-        const current = lastChange && data.versions.find((version) => version.current);
-        if (current) await showTextVersion(current);
-        if (textHistory.value) textHistory.value.versions = data.versions;
+        clearTimeout(slow);
+        if (!wanted()) return;
+        opening = null;
+        if (shown) textHistory.value = Object.assign(dialog, shown);
+        else closeTextHistory();
     };
     const openLastTextChange = (field) => openTextHistory(field, { lastChange: true });
 

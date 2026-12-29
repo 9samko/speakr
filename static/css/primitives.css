@@ -1129,6 +1129,9 @@ html.dark select.field {
 }
 .text-version-body .ph-seg { flex: 0 1 220px; margin: 0; }
 .text-history-texts { margin-inline: 0; }
+.text-history-lists { display: grid; align-items: start; }
+.text-history-lists > * { grid-area: 1 / 1; min-width: 0; }
+.text-history-lists > .invisible { visibility: hidden; }
 /* The initial of a speaker is shown in the themes whose transcript has it */
 .text-diff .spk-av { display: none; }
 .text-diff__skipped { margin-bottom: var(--sp-3); color: var(--text-muted); text-align: center; }
