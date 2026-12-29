@@ -3610,6 +3610,7 @@
     "autosavePaused": "Der Text wurde anderswo geändert, daher ist das automatische Speichern angehalten. Drücken Sie auf Speichern, um zu wählen, welcher Text bleibt."
   },
   "textHistory": {
+    "title": "Verlauf",
     "transcriptTitle": "Verlauf des Transkripts",
     "summaryTitle": "Verlauf der Zusammenfassung",
     "editedBy": "Aktualisiert von {{name}}",

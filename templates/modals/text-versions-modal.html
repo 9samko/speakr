@@ -13,10 +13,15 @@
             <i v-else class="fas fa-clock-rotate-left text-xl text-[var(--text-accent)]" aria-hidden="true"></i>
             <h3 class="modal-title" id="textHistoryTitle"
                 v-text="textHistory.version ? textVersionTitle(textHistory.version)
-                    : (textHistory.field === 'summary' ? t('textHistory.summaryTitle') : t('textHistory.transcriptTitle'))"></h3>
+                    : t('textHistory.title')"></h3>
             <button type="button" @click="closeTextHistory" class="modal-close" :title="t('buttons.close')" :aria-label="t('buttons.close')"><i class="fas fa-times" aria-hidden="true"></i></button>
         </div>
         <div class="modal-body" :class="{ 'text-version-body': textHistory.version }">
+            <div v-if="!textHistory.version" class="mb-3" :class="isMobile ? 'ph-seg text-history-texts' : 'seg seg--sm'" role="group" :aria-label="t('textHistory.title')">
+                <button v-for="field in ['summary', 'transcript']" :key="field" type="button" :class="{ 'seg__item': !isMobile, 'is-active': textHistory.field === field }"
+                        :data-text-history-field="field" :aria-pressed="textHistory.field === field ? 'true' : 'false'"
+                        @click="openTextHistory(field)" v-text="field === 'summary' ? t('summary.title') : t('transcription.title')"></button>
+            </div>
             <div v-if="textHistory.version" data-text-version>
                 <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
                     <div class="t-meta"><div v-text="formatDisplayDate(textHistory.version.created_at)"></div>{{ change_size('textHistory.version') }}</div>
@@ -34,7 +39,7 @@
                             <div v-else class="speaker-run">
                                 <div v-if="turn.speaker || turn.oldSpeaker" :class="['speaker-tablet', turn.color]">
                                     <del v-if="turn.oldSpeaker" :class="turn.oldColor" v-text="turn.oldSpeaker"></del>
-                                    <span v-if="uiTheme === 'cards' && turn.speaker" class="spk-av" aria-hidden="true" v-text="turn.speaker.charAt(0).toUpperCase()"></span>
+                                    <span v-if="turn.speaker" class="spk-av" aria-hidden="true" v-text="turn.speaker.charAt(0).toUpperCase()"></span>
                                     <component :is="turn.oldSpeaker ? 'ins' : 'span'" v-text="turn.speaker"></component>
                                 </div>
                                 <div v-for="(line, place) in turn.lines" :key="place" class="speaker-segment">

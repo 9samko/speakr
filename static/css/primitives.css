@@ -1120,7 +1120,17 @@ html.dark select.field {
 .text-diff .speaker-tablet { white-space: normal; }
 /* The text of a version lies on the page color, as in the open recording */
 .text-version-body { background: var(--bg-primary); }
+@media (max-width: 640px) {
+    /* The page color goes on to the edge of the screen */
+    html body .modal-panel > .text-version-body:last-child {
+        margin-bottom: calc(0px - env(safe-area-inset-bottom, 0px));
+        padding-bottom: calc(var(--sp-5) + env(safe-area-inset-bottom, 0px));
+    }
+}
 .text-version-body .ph-seg { flex: 0 1 220px; margin: 0; }
+.text-history-texts { margin-inline: 0; }
+/* The initial of a speaker is shown in the themes whose transcript has it */
+.text-diff .spk-av { display: none; }
 .text-diff__skipped { margin-bottom: var(--sp-3); color: var(--text-muted); text-align: center; }
 .text-diff ins, .text-diff del { border-radius: 3px; padding: 0 2px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
 .text-diff ins { background: var(--bg-success-light); color: var(--text-success-strong); text-decoration: none; }

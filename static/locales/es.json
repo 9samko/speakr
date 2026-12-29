@@ -3610,6 +3610,7 @@
     "autosavePaused": "El texto se modificó en otro lugar, por lo que el guardado automático está en pausa. Pulse Guardar para elegir qué texto conservar."
   },
   "textHistory": {
+    "title": "Historial",
     "transcriptTitle": "Historial de la transcripción",
     "summaryTitle": "Historial del resumen",
     "editedBy": "Actualizado por {{name}}",

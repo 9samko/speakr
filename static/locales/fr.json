@@ -3610,6 +3610,7 @@
     "autosavePaused": "Le texte a été modifié ailleurs, l'enregistrement automatique est donc en pause. Appuyez sur Enregistrer pour choisir le texte à conserver."
   },
   "textHistory": {
+    "title": "Historique",
     "transcriptTitle": "Historique de la transcription",
     "summaryTitle": "Historique du résumé",
     "editedBy": "Mis à jour par {{name}}",

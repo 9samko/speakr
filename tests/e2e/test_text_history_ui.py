@@ -189,7 +189,13 @@ def test_the_history_on_a_phone(opened):
     page = app.page
     other.summary("Changed elsewhere.")
     page.locator(f'[aria-label="{en("headerActions.more")}"]:visible').first.click()
-    page.locator('[data-phone-action="summary-history"]').click()
+    page.locator('[data-phone-action="history"]').click()
+    # One entry for both texts, with a switch
+    pressed = page.locator(f'{HISTORY} [data-text-history-field][aria-pressed="true"]')
+    assert pressed.get_attribute("data-text-history-field") == "summary"
+    for field in ("transcript", "summary"):
+        page.locator(f'[data-text-history-field="{field}"]').click()
+        page.locator(f'{HISTORY} [data-text-history-field="{field}"][aria-pressed="true"]').wait_for()
     page.locator(ROWS).nth(1).wait_for(state="visible")
     app.shot("text-history-phone")
     page.locator(ROWS).nth(1).click()
@@ -220,7 +226,7 @@ def test_the_page_leads_to_the_last_change_and_a_restore_can_be_undone(opened, r
 
     _click_line(app, "summary")
     assert page.locator(f"{CHANGES} del").all_inner_texts() == ["January."]
-    assert page.locator(f"{CHANGES} ins").all_inner_texts() == ["March."]
+    assert page.locator(f"{CHANGES} ins").all_text_contents() == ["March."]
     app.shot(f"text-changes-{name}")
     app.check(f"what changed, {name}", utilities=False)
     page.locator('[data-text-version-view="text"]').click()
@@ -249,7 +255,7 @@ def test_only_the_changed_lines_of_a_transcript(opened, request):
     if name == "phone":
         page.get_by_text(en("transcription.title"), exact=True).locator("visible=true").first.click()
     _click_line(app, "transcript")
-    assert page.locator(f"{CHANGES} ins").all_inner_texts() == ["Added words.", "Somebody new"]
+    assert page.locator(f"{CHANGES} ins").all_text_contents() == ["Added words.", "Somebody new"]
     # The turns look as on the page: the speaker has the same color there
     tablet = page.locator(f"{CHANGES} .speaker-tablet").first
     color = "(el) => [...el.classList].find((name) => name.startsWith('speaker-color-'))"

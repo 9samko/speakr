@@ -3610,6 +3610,7 @@
     "autosavePaused": "The text was changed elsewhere, so autosave is paused. Press Save to choose which text to keep."
   },
   "textHistory": {
+    "title": "History",
     "transcriptTitle": "Transcript history",
     "summaryTitle": "Summary history",
     "editedBy": "Updated by {{name}}",

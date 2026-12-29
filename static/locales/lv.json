@@ -3610,6 +3610,7 @@
     "autosavePaused": "Teksts tika mainīts citur, tāpēc automātiskā saglabāšana ir apturēta. Nospiediet Saglabāt, lai izvēlētos, kuru tekstu paturēt."
   },
   "textHistory": {
+    "title": "Vēsture",
     "transcriptTitle": "Transkripcijas vēsture",
     "summaryTitle": "Kopsavilkuma vēsture",
     "editedBy": "Atjaunināja: {{name}}",

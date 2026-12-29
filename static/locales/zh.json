@@ -3610,6 +3610,7 @@
     "autosavePaused": "文本已在其他地方更改，因此自动保存已暂停。请点击“保存”以选择保留哪个文本。"
   },
   "textHistory": {
+    "title": "历史记录",
     "transcriptTitle": "转录历史",
     "summaryTitle": "摘要历史",
     "editedBy": "由{{name}}更新",

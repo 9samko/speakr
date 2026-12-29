@@ -133,7 +133,7 @@ The ASR editor includes several quality-of-life features for working through lon
 
 ### History
 
-When your administrator has turned the history on, a clock button beside the Edit button of the transcript and of the summary opens the earlier versions. On a phone, both are in **Actions**. Once a text has changed, a line above it names who changed it last and when, and **See changes** leads straight to that change.
+When your administrator has turned the history on, a clock button beside the Edit button of the transcript and of the summary opens the earlier versions. On a phone, **Actions** has one entry, **History**. A switch at the top of the list changes between the transcript and the summary. Once a text has changed, a line above it names who changed it last and when, and **See changes** leads straight to that change.
 
 The list names who stored each version and when, how many words it added (**+**) and removed (**−**), and how many lines got another speaker name. An entry that Speakr made itself is shown as **Transcribed** or **Summary generated**, and a text saved through the API with the name of the API token.
 

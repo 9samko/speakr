@@ -48,6 +48,10 @@
             @click="closePhoneSheet(); regenerateTitle()">
         <i class="fas fa-wand-magic-sparkles" aria-hidden="true"></i><span class="ph-row__label" v-text="t('tooltips.regenerateTitle')"></span>
     </button>
+    <button v-if="canOpenTextHistory" type="button" class="ph-row" data-phone-action="history"
+            @click="closePhoneSheet(); openTextHistory(mobileTab === 'transcript' ? 'transcript' : 'summary')">
+        <i class="fas fa-clock-rotate-left" aria-hidden="true"></i><span class="ph-row__label" v-text="t('textHistory.title')"></span>
+    </button>
 
     <div v-if="selectedRecording.transcription" class="ph-group" v-text="t('transcription.title')"></div>
     <button v-if="!selectedRecording.incognito && processedTranscription.hasDialogue"
@@ -59,12 +63,6 @@
             :disabled="isTranscriptNotReady(selectedRecording)"
             type="button" class="ph-row" data-phone-action="edit-transcript" @click="closePhoneSheet(); openTranscriptionEditor()">
         <i class="fas fa-edit" aria-hidden="true"></i><span class="ph-row__label" v-text="viewingTranslation ? t('tooltips.editTranslation') : t('tooltips.editTranscript')"></span>
-    </button>
-    <button v-if="canOpenTextHistory" type="button" class="ph-row" data-phone-action="transcript-history" @click="closePhoneSheet(); openTextHistory('transcript')">
-        <i class="fas fa-clock-rotate-left" aria-hidden="true"></i><span class="ph-row__label" v-text="t('textHistory.transcriptTitle')"></span>
-    </button>
-    <button v-if="canOpenTextHistory" type="button" class="ph-row" data-phone-action="summary-history" @click="closePhoneSheet(); openTextHistory('summary')">
-        <i class="fas fa-clock-rotate-left" aria-hidden="true"></i><span class="ph-row__label" v-text="t('textHistory.summaryTitle')"></span>
     </button>
     <button v-if="processedTranscription.hasDialogue" type="button" class="ph-row" data-phone-action="bubbles"
             role="switch" :aria-checked="transcriptionViewMode === 'bubble' ? 'true' : 'false'"

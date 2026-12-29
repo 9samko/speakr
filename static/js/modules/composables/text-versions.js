@@ -90,9 +90,11 @@ export function useTextVersions(state, utils) {
             recordingId: selectedRecording.value.id, field, versions: null,
             version: null, content: null, changes: null, view: 'text', busy: false,
         };
+        const dialog = textHistory.value;
         const data = await ask((url) => api.get(`${url}/${field}`));
         if (!data) {
-            if (textHistory.value?.versions === null) closeTextHistory();
+            // Not when the other text was chosen meanwhile
+            if (textHistory.value === dialog) closeTextHistory();
             return;
         }
         const current = lastChange && data.versions.find((version) => version.current);
