@@ -92,8 +92,7 @@ def _first_sentence(app):
 
 
 def _edit_first_segment(app, text):
-    app.page.locator('button:visible:has(> .fa-pen)', has_text="").and_(
-        app.page.locator(f'[title="{en("tooltips.editTranscript")}"]')).click()
+    app.page.locator(f'button:visible:has(> .fa-pen)[title="{en("tooltips.editTranscript")}"]').click()
     app.page.locator(EDITOR_TEXT).first.fill(text)
 
 
@@ -306,6 +305,22 @@ def test_undo_does_not_disturb_an_editor_that_was_opened_meanwhile(opened):
     _answer(app, "alternate")
     page.locator("#rightMainColumn").get_by_text("Second text.").wait_for(state="visible")
     app.problems.reset()
+
+
+def test_a_history_that_loads_slowly(opened):
+    app, _ = opened
+    page = app.page
+    waiting = []
+    page.route("**/text_versions/*", lambda route: waiting.append(route))
+    page.locator('[data-history="summary"]').click()
+    page.locator(f"{HISTORY} .spinner").wait_for(state="visible")
+    # Closed while it loads, it does not come back
+    page.keyboard.press("Escape")
+    page.locator(HISTORY).wait_for(state="detached")
+    for route in waiting:
+        route.continue_()
+    page.wait_for_timeout(600)
+    assert page.locator(HISTORY).count() == 0
 
 
 def test_without_the_setting_there_is_no_history(browser):

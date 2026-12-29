@@ -322,10 +322,6 @@ export function useAsrEditor(state, utils, { saveTranscriptionContent }) {
         return false;
     };
 
-    /**
-     * Another transcript is stored, and nothing was saved. An autosave says so
-     * once and stops; the user's own save then asks what to do.
-     */
     // For a newer text (text-updates.js): the message there takes the place of the toast
     const holdAsrAutosave = () => { if (current()) current().outdated = true; };
     const leaveAsrEditor = async () => {
@@ -339,6 +335,11 @@ export function useAsrEditor(state, utils, { saveTranscriptionContent }) {
         // Without a history it asks before it discards edits
         return closeAsrEditorModal({ force: keep });
     };
+
+    /**
+     * Another transcript is stored, and nothing was saved. An autosave says so
+     * once and stops; the user's own save then asks what to do.
+     */
     const pauseAutosave = (session, auto) => {
         if (auto && !session.outdated) showToast(t('textConflict.autosavePaused'), 'fa-exclamation-triangle', 8000, 'warning');
         session.outdated = true;

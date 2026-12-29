@@ -72,7 +72,6 @@
             alternateLabel: type === 'confirm' ? text(given.alternateLabel) : '',
             warning: type === 'confirm' ? text(given.warning) : '',
             danger: type === 'confirm' && !!given.danger,
-            // The question opens on Cancel, so that Enter does not choose the riskier answer
             focusCancel: type === 'confirm' && !!given.focusCancel,
             value: type === 'prompt' ? text(given.value) : '',
             placeholder: type === 'prompt' ? text(given.placeholder) : '',

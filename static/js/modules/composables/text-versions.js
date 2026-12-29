@@ -24,6 +24,7 @@ export function useTextVersions(state, utils) {
     // { recordingId, field, versions, version, content, changes, view, busy } or null (closed).
     // versions has the lists of both texts. view is 'changes' or 'text'; changes is null for the first version.
     const textHistory = ref(null);
+    // The dialog that is being loaded
     let opening = null;
     const canOpenTextHistory = computed(() => {
         const recording = selectedRecording.value;
@@ -53,24 +54,30 @@ export function useTextVersions(state, utils) {
         return `${versionTitle(change, field, t)} · ${window.i18n.formatRelativeTime(change.created_at)}`;
     };
 
-    /** Send a request about the versions of a recording. Resolves to null when it failed; the error is shown here. */
-    const send = async (recordingId, request, quiet = false) => {
+    const urlOf = (recordingId) => `/api/recordings/${recordingId}/text_versions`;
+
+    const answer = async (request) => {
+        const response = await request;
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || t('textHistory.failed'));
+        return data;
+    };
+
+    /** Resolves to null when the work failed; the error is shown here. */
+    const orToast = async (work) => {
         try {
-            const response = await request(`/api/recordings/${recordingId}/text_versions`);
-            const data = await response.json();
-            if (!response.ok) throw new Error(data.error || t('textHistory.failed'));
-            return data;
+            return await work;
         } catch (error) {
-            if (!quiet) showToast(error.message, 'fa-exclamation-circle', 5000, 'error');
+            showToast(error.message, 'fa-exclamation-circle', 5000, 'error');
             return null;
         }
     };
 
-    /** The same for the open dialog. Also resolves to null when the dialog was closed meanwhile. */
+    /** A request of the open dialog. Also resolves to null when the dialog was closed meanwhile. */
     const ask = async (request) => {
         const dialog = textHistory.value;
         dialog.busy = true;
-        const data = await send(dialog.recordingId, request);
+        const data = await orToast(answer(request));
         dialog.busy = false;
         return textHistory.value === dialog ? data : null;
     };
@@ -79,18 +86,30 @@ export function useTextVersions(state, utils) {
         opening = null;
         textHistory.value = null;
     };
+    watch(() => selectedRecording.value?.id, closeTextHistory);
 
     const versionView = (version, { content, changes }) => ({ version, content, changes, view: changes ? 'changes' : 'text' });
 
     const showTextVersion = async (version) => {
-        const data = await ask((url) => api.get(`${url}/${version.id}`));
+        const data = await ask(api.get(`${urlOf(textHistory.value.recordingId)}/${version.id}`));
         if (data) Object.assign(textHistory.value, versionView(version, data));
+    };
+
+    /** The lists of both texts and, with lastChange, the current version of the field. */
+    const loadHistory = async (recordingId, field, lastChange) => {
+        const url = urlOf(recordingId);
+        const [transcript, summary] = await Promise.all(
+            ['transcript', 'summary'].map((name) => answer(api.get(`${url}/${name}`))));
+        const versions = { transcript: transcript.versions, summary: summary.versions };
+        const current = lastChange && versions[field].find((version) => version.current);
+        if (!current) return { versions };
+        return { versions, field, ...versionView(current, await answer(api.get(`${url}/${current.id}`))) };
     };
 
     /**
      * field: 'transcript' or 'summary'. With lastChange it opens at what the stored text changed.
-     * Both lists are loaded before the dialog is shown, so that it never changes its height under
-     * the finger; only when that takes long, it is shown with a spinner.
+     * The dialog is shown once it is loaded, so that its height does not change; with a spinner
+     * only when that takes long.
      */
     const openTextHistory = async (field, { lastChange = false } = {}) => {
         if (!canOpenTextHistory.value) return;
@@ -99,26 +118,13 @@ export function useTextVersions(state, utils) {
             recordingId, field, versions: null, version: null, content: null, changes: null, view: 'text', busy: false,
         });
         opening = dialog;
-        // Not after another recording or another history was opened
-        const wanted = () => opening === dialog && selectedRecording.value?.id === recordingId;
-        const slow = setTimeout(() => { if (wanted()) textHistory.value = dialog; }, SPINNER_AFTER_MS);
-        const list = (name, quiet) => send(recordingId, (url) => api.get(`${url}/${name}`), quiet);
-        const [transcript, summary] = await Promise.all([list('transcript'), list('summary', true)]);
-        let shown = {};
-        if (transcript && summary) {
-            shown.versions = { transcript: transcript.versions, summary: summary.versions };
-            const current = lastChange && shown.versions[field].find((version) => version.current);
-            const data = current && await send(recordingId, (url) => api.get(`${url}/${current.id}`));
-            if (data) Object.assign(shown, versionView(current, data));
-        } else {
-            shown = null;
-            if (transcript) showToast(t('textHistory.failed'), 'fa-exclamation-circle', 5000, 'error');
-        }
+        const slow = setTimeout(() => { if (opening === dialog) textHistory.value = dialog; }, SPINNER_AFTER_MS);
+        const loaded = await orToast(loadHistory(recordingId, field, lastChange));
         clearTimeout(slow);
-        if (!wanted()) return;
+        // Closed, or opened again, in the meantime
+        if (opening !== dialog) return;
         opening = null;
-        if (shown) textHistory.value = Object.assign(dialog, shown);
-        else closeTextHistory();
+        textHistory.value = loaded && Object.assign(dialog, loaded);
     };
     const openLastTextChange = (field) => openTextHistory(field, { lastChange: true });
 
@@ -138,7 +144,7 @@ export function useTextVersions(state, utils) {
     };
 
     const undoRestore = async (recordingId, { undo, stored_version }) => {
-        const data = await send(recordingId, (url) => api.post(`${url}/${undo}/restore`, { stored_version }));
+        const data = await orToast(answer(api.post(`${urlOf(recordingId)}/${undo}/restore`, { stored_version })));
         if (!data) return;
         await reload(recordingId);
         showToast(t('textHistory.undoneToast'), 'fa-check-circle', 3000, 'success');
@@ -147,7 +153,7 @@ export function useTextVersions(state, utils) {
     const restoreTextVersion = async () => {
         const { recordingId, version, busy } = textHistory.value;
         if (busy) return;
-        const data = await ask((url) => api.post(`${url}/${version.id}/restore`));
+        const data = await ask(api.post(`${urlOf(recordingId)}/${version.id}/restore`));
         if (!data) return;
         closeTextHistory();
         await reload(recordingId);

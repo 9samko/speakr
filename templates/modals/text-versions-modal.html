@@ -6,14 +6,13 @@
 {% macro diff_parts(line) %}<template v-for="(part, place) in {{ line }}.parts" :key="place"><del v-if="part.op === 'removed'" v-text="part.text"></del><ins v-else-if="part.op === 'added'" v-text="part.text"></ins><span v-else v-text="part.text"></span></template>{% endmacro %}
 <div v-if="textHistory" @click.self="closeTextHistory" class="modal-overlay" data-text-history>
     <div class="modal-panel modal-panel--bottom-sheet" :class="textHistory.version ? 'modal-panel--lg' : 'modal-panel--sm'"
-         role="dialog" aria-modal="true" aria-labelledby="textHistoryTitle" @keydown.esc="closeTextHistory">
+         role="dialog" aria-modal="true" aria-labelledby="textHistoryTitle">
         <div class="modal-header">
             <button v-if="textHistory.version" type="button" class="btn btn--icon" @click="backToTextHistory"
                     :title="t('common.back')" :aria-label="t('common.back')"><i class="fas fa-arrow-left" aria-hidden="true"></i></button>
             <i v-else class="fas fa-clock-rotate-left text-xl text-[var(--text-accent)]" aria-hidden="true"></i>
             <h3 class="modal-title" id="textHistoryTitle"
-                v-text="textHistory.version ? textVersionTitle(textHistory.version)
-                    : t('textHistory.title')"></h3>
+                v-text="textHistory.version ? textVersionTitle(textHistory.version) : t('textHistory.title')"></h3>
             <button type="button" @click="closeTextHistory" class="modal-close" :title="t('buttons.close')" :aria-label="t('buttons.close')"><i class="fas fa-times" aria-hidden="true"></i></button>
         </div>
         <div class="modal-body" :class="{ 'text-version-body': textHistory.version }">
@@ -62,24 +61,24 @@
             <div v-else-if="!textHistory.versions" class="text-center py-4"><div class="spinner spinner--lg mx-auto"></div></div>
             <!-- Both lists lie on each other, so that the switch does not change the height -->
             <div v-else class="text-history-lists">
-              <div v-for="(versions, field) in textHistory.versions" :key="field" class="space-y-1" :data-text-history-list="field"
-                   :class="{ invisible: textHistory.field !== field }">
-                <p v-if="!versions.length" class="t-meta text-center py-4" v-text="t('textHistory.empty')"></p>
-                <button v-for="version in versions" :key="version.id" type="button" data-text-version-row
-                        @click="showTextVersion(version)" :disabled="textHistory.busy"
-                        class="w-full flex items-center gap-3 px-3 py-2 rounded-md text-left transition-colors hover:bg-[var(--bg-tertiary)]">
-                    <i class="fas fa-fw text-sm flex-shrink-0" aria-hidden="true"
-                       :class="[textVersionIcon(version), version.current ? 'text-[var(--text-accent)]' : 'text-[var(--text-muted)]']"></i>
-                    <div class="min-w-0 flex-1">
-                        <div class="t-body-strong" v-text="textVersionTitle(version)"></div>
-                        <div class="t-meta" v-text="formatDisplayDate(version.created_at)"></div>
-                        <div class="t-meta">{{ change_size('version') }}</div>
-                    </div>
-                    <span v-if="version.current" class="pill-status pill-status--info" v-text="t('textHistory.current')"></span>
-                    <span v-else-if="version.origin === 'unsaved'" class="pill-status pill-status--warn" v-text="t('textHistory.notSaved')"></span>
-                    <i class="fas fa-chevron-right text-xs text-[var(--text-muted)]" aria-hidden="true"></i>
-                </button>
-              </div>
+                <div v-for="(versions, field) in textHistory.versions" :key="field" class="space-y-1" :data-text-history-list="field"
+                     :class="{ invisible: textHistory.field !== field }">
+                    <p v-if="!versions.length" class="t-meta text-center py-4" v-text="t('textHistory.empty')"></p>
+                    <button v-for="version in versions" :key="version.id" type="button" data-text-version-row
+                            @click="showTextVersion(version)" :disabled="textHistory.busy"
+                            class="w-full flex items-center gap-3 px-3 py-2 rounded-md text-left transition-colors hover:bg-[var(--bg-tertiary)]">
+                        <i class="fas fa-fw text-sm flex-shrink-0" aria-hidden="true"
+                           :class="[textVersionIcon(version), version.current ? 'text-[var(--text-accent)]' : 'text-[var(--text-muted)]']"></i>
+                        <div class="min-w-0 flex-1">
+                            <div class="t-body-strong" v-text="textVersionTitle(version)"></div>
+                            <div class="t-meta" v-text="formatDisplayDate(version.created_at)"></div>
+                            <div class="t-meta">{{ change_size('version') }}</div>
+                        </div>
+                        <span v-if="version.current" class="pill-status pill-status--info" v-text="t('textHistory.current')"></span>
+                        <span v-else-if="version.origin === 'unsaved'" class="pill-status pill-status--warn" v-text="t('textHistory.notSaved')"></span>
+                        <i class="fas fa-chevron-right text-xs text-[var(--text-muted)]" aria-hidden="true"></i>
+                    </button>
+                </div>
             </div>
         </div>
         <div v-if="textHistory.version && !textHistory.version.current" class="modal-footer">

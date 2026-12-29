@@ -78,8 +78,10 @@ def test_a_reader_gets_the_new_transcript_in_place(opened):
     page.locator(f"{TOAST} .toast__action").click()
     changes = page.locator("[data-text-version-changes]")
     changes.get_by_text("Changed elsewhere.").wait_for(state="visible")
+    # A message that fades out still has the focus, and takes the key
+    page.locator(TOAST).wait_for(state="detached")
     page.keyboard.press("Escape")
-    page.locator(f'[data-text-history] [title="{en("buttons.close")}"]').click()
+    page.locator("[data-text-history]").wait_for(state="detached")
     assert abs(page.evaluate(f"() => ({scroller})().scrollTop") - 160) < 5
     assert page.evaluate("() => document.querySelector('audio').currentTime") == pytest.approx(12, abs=0.5)
     app.check("a new transcript", utilities=False)

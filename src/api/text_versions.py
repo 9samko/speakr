@@ -11,9 +11,9 @@ from src.api.access_http import authorized_response
 from src.database import db
 from src.models import Recording, RecordingTextVersion
 from src.services import audit, text_history, text_updates
+from src.services.recording_access import EDIT, VIEW
 from src.services.text_changes import details
 from src.services.text_edit_conflicts import changed_response, text_version
-from src.services.recording_access import EDIT, VIEW
 from src.utils.localization import api_error
 from src.utils.request_body import is_db_id, json_object_body
 
@@ -31,6 +31,21 @@ def _authorized(recording_id, field='transcript'):
 def _version(recording, version_id):
     row = db.session.get(RecordingTextVersion, version_id) if is_db_id(version_id) else None
     return row if row is not None and row.recording_id == recording.id else None
+
+
+def _restore_transcript(recording, content):
+    try:
+        segments = json.loads(content)
+    except ValueError:
+        segments = None
+    if isinstance(segments, list):
+        # A saved speaker may have been renamed or deleted since
+        from src.services.speaker import participants_from_segments
+        from src.services.speaker_links import link_list
+        link_list(segments, recording)
+        content = json.dumps(segments, ensure_ascii=False)
+        recording.participants = participants_from_segments(segments)
+    recording.transcription = content
 
 
 @text_versions_bp.get(f'{VERSIONS}/<field>')
@@ -135,18 +150,3 @@ def get_text_updates(recording_id):
     if error:
         return error
     return jsonify(status=recording.status, texts=text_updates.latest(db.session, recording, current_user))
-
-
-def _restore_transcript(recording, content):
-    try:
-        segments = json.loads(content)
-    except ValueError:
-        segments = None
-    if isinstance(segments, list):
-        # A saved speaker may have been renamed or deleted since
-        from src.services.speaker import participants_from_segments
-        from src.services.speaker_links import link_list
-        link_list(segments, recording)
-        content = json.dumps(segments, ensure_ascii=False)
-        recording.participants = participants_from_segments(segments)
-    recording.transcription = content

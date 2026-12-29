@@ -12,9 +12,8 @@ the session.
   looked at.
 * The requests a page sends by itself (_is_passive: the notification count,
   the job queue status, the CSRF token refresh, the changes of an open
-  recording) are answered while the session
-  is valid and do not count as activity, so an open tab left alone does time
-  out.
+  recording) are answered while the session is valid and do not count as
+  activity, so an open tab left alone does time out.
 * The remember-me cookie is not accepted while a timeout is set. It would sign
   the user in again right after the timeout.
 

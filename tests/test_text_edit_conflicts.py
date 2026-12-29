@@ -119,7 +119,7 @@ def test_an_older_summary_is_refused_with_everything_sent_along(opened):
     assert _stored(rid).summary == "Mine"
 
 
-def test_a_summary_made_after_an_empty_one_was_opened_is_kept(ctx, opened):
+def test_a_summary_made_after_an_empty_one_was_opened_is_kept(opened):
     client, rid, _page = opened
     r = client.post("/save", json={"id": rid, "summary": "Mine", "summary_version": text_version(None)})
     assert r.status_code == 409

@@ -74,9 +74,9 @@ def _rows(recording_id, field):
                                               RecordingTextVersion.field == field)
 
 
-def _newest(session, recording_id, field):
-    """The version of the stored text, or None."""
-    return session.execute(_rows(recording_id, field).where(RecordingTextVersion.origin != 'unsaved')
+def _newest(session, recording_id, field, *conditions):
+    """The newest version that was the stored text and meets the conditions, or None."""
+    return session.execute(_rows(recording_id, field).where(RecordingTextVersion.origin != 'unsaved', *conditions)
                            .order_by(RecordingTextVersion.id.desc()).limit(1)).scalar()
 
 
@@ -140,8 +140,7 @@ def _add(session, recording_id, field, added):
     session.add_all(added)
     kept = max(0, system_settings.get('text_history_limit') - len(added))
     surplus = session.execute(
-        select(RecordingTextVersion.id).where(RecordingTextVersion.recording_id == recording_id,
-                                              RecordingTextVersion.field == field)
+        _rows(recording_id, field).with_only_columns(RecordingTextVersion.id)
         .order_by(RecordingTextVersion.id.desc()).offset(kept)).scalars().all()
     if surplus:
         session.execute(delete(RecordingTextVersion).where(RecordingTextVersion.id.in_(surplus))
@@ -157,17 +156,12 @@ def keep_unsaved(session, recording, field, content):
 
 def previous_of(session, row):
     """The stored text a version replaced or, for unsaved edits, the one they were given up for. None for the first."""
-    return session.execute(_rows(row.recording_id, row.field)
-                           .where(RecordingTextVersion.id < row.id, RecordingTextVersion.origin != 'unsaved')
-                           .order_by(RecordingTextVersion.id.desc()).limit(1)).scalar()
+    return _newest(session, row.recording_id, row.field, RecordingTextVersion.id < row.id)
 
 
 def version_with(session, recording, field, content):
     """The newest version that has this text, or None."""
-    return session.execute(_rows(recording.id, field)
-                           .where(RecordingTextVersion.version == text_version(content),
-                                  RecordingTextVersion.origin != 'unsaved')
-                           .order_by(RecordingTextVersion.id.desc()).limit(1)).scalar()
+    return _newest(session, recording.id, field, RecordingTextVersion.version == text_version(content))
 
 
 def _facts(row, actor):

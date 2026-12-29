@@ -50,6 +50,7 @@ def _segments(*sentences):
 def history(ctx, monkeypatch):
     """Turns the history on; call it with the number of versions to keep."""
     monkeypatch.setattr("src.app.ENABLE_INTERNAL_SHARING", True)
+
     def limit(count):
         SystemSetting.set_setting("text_history_limit", str(count), setting_type="integer")
     SystemSetting.set_setting("enable_text_history", "true", setting_type="boolean")
@@ -194,7 +195,7 @@ def test_only_the_newest_versions_are_kept_of_each_text(history):
     assert len(_rows(rec, "transcript")) == 2
 
 
-def test_restoring_is_a_new_version_and_can_be_undone(history):
+def test_restoring_is_a_new_version(history):
     user = _user()
     rec = _recording(user)
     client = _client(user)
