@@ -225,7 +225,7 @@ def test_the_page_leads_to_the_last_change_and_a_restore_can_be_undone(opened, r
     app.check(f"the last change, {name}", utilities=False)
 
     _click_line(app, "summary")
-    assert page.locator(f"{CHANGES} del").all_inner_texts() == ["January."]
+    assert page.locator(f"{CHANGES} del").all_text_contents() == ["January."]
     assert page.locator(f"{CHANGES} ins").all_text_contents() == ["March."]
     app.shot(f"text-changes-{name}")
     app.check(f"what changed, {name}", utilities=False)
@@ -276,7 +276,7 @@ def test_an_edit_on_the_page_shows_the_line_at_once(opened):
     app.page.locator('[data-asr-action="save-close"]').click()
     app.page.locator(EDITOR_TEXT).first.wait_for(state="detached")
     _click_line(app, "transcript")
-    assert "My sentence." in app.page.locator(f"{CHANGES} ins").first.inner_text()
+    assert "My sentence." in app.page.locator(f"{CHANGES} ins").first.text_content()
 
 
 def test_undo_does_not_disturb_an_editor_that_was_opened_meanwhile(opened):

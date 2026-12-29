@@ -17,6 +17,11 @@
 <div v-if="selectedTab === 'summary'" class="pane-split">
     {% with stats_place = 'above' %}{% include 'components/detail/desktop-stats-tab.html' %}{% endwith %}
 
+    <!-- The last change stays above the text while it is read -->
+    <template v-if="selectedRecording.summary && !editingSummary && !isSummarizing(selectedRecording)">
+        {{ text_change_line('summary') }}
+    </template>
+
     <!-- In progress -->
     <div v-if="isSummarizing(selectedRecording)" class="pane-split__main overflow-y-auto px-4 py-4">
         <div class="empty">
@@ -54,14 +59,12 @@
         </div>
     </div>
 
-    <!-- Reading mode: the last change stays above the text, which scrolls
-         under it. Its padding is inside, so the scrollbar runs the full
-         edge. -->
-    <div v-else-if="!editingSummary" class="pane-split__main flex flex-col overflow-hidden">
-        {{ text_change_line('summary') }}
-        <div class="flex-1 min-h-0 overflow-y-auto px-4 pt-4 pb-20 prose-flush"
-             tabindex="0" role="region" :aria-label="t('summary.title')"
-             v-html="summaryHtml"></div>
+    <!-- Reading mode — single flex-1 scroll surface, content padding
+         is inside so the scrollbar runs the full edge. -->
+    <div v-else-if="!editingSummary"
+         class="pane-split__main overflow-y-auto px-4 pt-4 pb-20 prose-flush"
+         tabindex="0" role="region" :aria-label="t('summary.title')"
+         v-html="summaryHtml">
     </div>
 
     <!-- Editing mode — EasyMDE is mounted onto the textarea below.
