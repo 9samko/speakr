@@ -37,7 +37,7 @@ export function useTextVersions(state, utils) {
         if (!lines) return null;
         const turns = speakerTurns(view === 'changes' ? changes : lines);
         const colors = turnColors(turns, speakerColorMap.value);
-        return turns.map((turn) => ({ ...turn, color: colors[turn.speaker], oldColor: colors[turn.oldSpeaker] }));
+        return turns.map((turn) => ({ ...turn, color: colors[turn.speaker] }));
     });
     const textVersionHtml = computed(() => (textHistory.value?.field === 'summary' && textHistory.value.content
         ? window.renderMarkdownSafe(textHistory.value.content) : ''));

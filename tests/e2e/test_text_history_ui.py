@@ -277,6 +277,39 @@ def test_only_the_changed_lines_of_a_transcript(opened, request):
     app.check(f"changes of a transcript, {name}", utilities=False)
 
 
+THEMES = ("default", "cards", "classic", "desk", "focus", "workspace")
+# The colors and the place of a changed speaker name, and the page color of the theme
+CHANGED_NAME = """() => {
+    const body = document.querySelector('.text-version-body');
+    const [gone, added] = ['del', 'ins'].map((tag) => body.querySelector(`.speaker-tablet ${tag}`));
+    const text = body.querySelector('.speaker-text del');
+    const color = (el) => getComputedStyle(el).backgroundColor;
+    const probe = body.appendChild(document.createElement('i'));
+    probe.style.background = 'var(--ph-page)';
+    const page = color(probe);
+    probe.remove();
+    return { body: color(body), page, gone: color(gone), text: color(text), pieces: added.getClientRects().length };
+}"""
+
+
+def test_a_changed_speaker_name_in_every_theme(opened):
+    app, other = opened
+    page = app.page
+    other.transcript(lambda s: (s[1].update(sentence="Something else."), s[3].update(speaker="Anna")))
+    try:
+        for theme, dark in ((theme, dark) for theme in THEMES for dark in (False, True)):
+            app.set_prefs(ui_theme=theme, dark_mode=dark)
+            app.open()
+            _click_line(app, "transcript")
+            page.locator(f"{CHANGES} .speaker-tablet ins").wait_for(state="visible")
+            seen = page.evaluate(CHANGED_NAME)
+            assert seen["body"] == seen["page"], f"{theme}, dark {dark}: not the page color of the theme"
+            assert seen["gone"] == seen["text"], f"{theme}, dark {dark}: an old name looks unlike other removed text"
+            assert seen["pieces"] == 1, f"{theme}, dark {dark}: the new name is broken into pieces"
+    finally:
+        app.set_prefs(ui_theme="default", dark_mode=False)
+
+
 def test_an_edit_on_the_page_shows_the_line_at_once(opened):
     app, _ = opened
     _edit_first_segment(app, "My sentence.")

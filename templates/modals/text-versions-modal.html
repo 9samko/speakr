@@ -37,7 +37,7 @@
                             <div v-if="turn.skipped" class="text-diff__skipped" aria-hidden="true">⋯</div>
                             <div v-else class="speaker-run">
                                 <div v-if="turn.speaker || turn.oldSpeaker" :class="['speaker-tablet', turn.color]">
-                                    <del v-if="turn.oldSpeaker" :class="turn.oldColor" v-text="turn.oldSpeaker"></del>
+                                    <del v-if="turn.oldSpeaker" v-text="turn.oldSpeaker"></del>
                                     <span v-if="turn.speaker" class="spk-av" aria-hidden="true" v-text="turn.speaker.charAt(0).toUpperCase()"></span>
                                     <component :is="turn.oldSpeaker ? 'ins' : 'span'" v-text="turn.speaker"></component>
                                 </div>

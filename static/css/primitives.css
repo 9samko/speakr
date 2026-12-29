@@ -1118,8 +1118,10 @@ html.dark select.field {
 .text-diff .speaker-text, .text-diff.prose-flush > * { white-space: pre-wrap; }
 .text-diff.prose-flush ul { margin-block: 0; white-space: normal; }
 .text-diff .speaker-tablet { white-space: normal; }
+/* A new name that does not fit beside the old one goes to the next line */
+.text-diff .speaker-tablet ins { display: inline-block; max-width: 100%; }
 /* The text of a version lies on the page color, as in the open recording */
-.text-version-body { background: var(--bg-primary); }
+.text-version-body { background: var(--ph-page); }
 @media (max-width: 640px) {
     /* The page color goes on to the edge of the screen */
     html body .modal-panel > .text-version-body:last-child {
