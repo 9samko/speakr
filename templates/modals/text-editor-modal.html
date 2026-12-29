@@ -1,3 +1,4 @@
+{% from 'components/text-update-notice.html' import text_update_notice %}
 <!-- Simple Transcription Editor Modal (design system v1) -->
 <div v-if="showTextEditorModal" @click.self="closeTextEditorModal" class="modal-overlay" data-shortcut-scope="editor">
     <div class="modal-panel modal-panel--lg">
@@ -6,6 +7,7 @@
             <button @click="findReplace.open ? closeFindReplace() : openFindReplace()" class="modal-close ml-auto" :title="t('findReplace.open')"><i class="fas fa-search"></i></button>
             <button @click="closeTextEditorModal" class="modal-close" :title="t('buttons.close')"><i class="fas fa-times"></i></button>
         </div>
+        {{ text_update_notice('transcript') }}
         {% include 'components/find-replace-bar.html' %}
         <div class="modal-body">
             <div>

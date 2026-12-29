@@ -559,6 +559,7 @@
       "allowPublicAttachmentsDesc": "所有者可以在单个公开链接中包含录音的文件。此设置关闭期间，已有链接上的文件也会被阻止。重新开启此设置后，每个链接保存的选择再次生效。",
       "enableTextHistoryDesc": "保留转录和摘要的早期版本。所有可以编辑录音的人都可以查看和恢复这些版本。默认关闭。关闭此设置时，已保留的版本会被隐藏，并且不会添加新版本。",
       "textHistoryLimitDesc": "每份转录和每份摘要保留的版本数量。请使用大于零的整数。添加新版本时会删除最旧的版本。",
+      "enableLiveUpdatesDesc": "打开的录音会显示在其他地方更改的转录或摘要，并提示是谁更改的。默认关闭。开启此设置时，可见的页面每 10 秒询问一次服务器。",
       "maxAttachmentSizeDesc": "每个新文件的大小上限（MB）。请填写大于零的整数。",
       "maxAttachmentsPerRecordingDesc": "每个录音的文件数量上限。请填写大于零的整数。降低上限时，已添加的文件会保留。",
       "allowedAttachmentExtensionsDesc": "所有者可以附加的扩展名，以逗号、空格或分号分隔，例如 doc, docx, txt。留空则允许任何扩展名。文件以其最终扩展名判断，不区分大小写。列表更改后，已附加的文件仍然保留。",
@@ -3625,6 +3626,16 @@
     "restoredToast": "已恢复该版本",
     "empty": "还没有更早的版本。",
     "failed": "无法加载历史"
+  },
+  "textUpdates": {
+    "transcriptBy": "转录已由{{name}}更新",
+    "summaryBy": "摘要已由{{name}}更新",
+    "bothBy": "转录和摘要已由{{name}}更新",
+    "both": "转录和摘要已更新",
+    "transcribedAgain": "已重新转录",
+    "newSummary": "新摘要",
+    "changed": "文本已更改",
+    "load": "加载新版本"
   },
   "time": {
     "dayAgo": "1 天前",

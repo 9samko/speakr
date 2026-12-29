@@ -559,6 +559,7 @@
       "allowPublicAttachmentsDesc": "Eigentümer können die Dateien einer Aufnahme in einzelne öffentliche Links einschließen. Solange diese Einstellung ausgeschaltet ist, sind Dateien auch bei bestehenden Links gesperrt. Nach dem erneuten Einschalten gilt wieder die für jeden Link gespeicherte Auswahl.",
       "enableTextHistoryDesc": "Frühere Versionen von Transkripten und Zusammenfassungen aufbewahren. Alle, die eine Aufnahme bearbeiten dürfen, können sie ansehen und wiederherstellen. Standardmäßig ausgeschaltet. Solange diese Einstellung ausgeschaltet ist, sind aufbewahrte Versionen ausgeblendet und es kommen keine neuen hinzu.",
       "textHistoryLimitDesc": "Anzahl der Versionen, die von jedem Transkript und jeder Zusammenfassung aufbewahrt werden. Verwenden Sie eine ganze Zahl größer als null. Die ältesten Versionen werden entfernt, wenn eine neue hinzukommt.",
+      "enableLiveUpdatesDesc": "Geöffnete Aufnahmen zeigen ein Transkript oder eine Zusammenfassung, die an anderer Stelle geändert wurde, mit einer Meldung, wer sie geändert hat. Standardmäßig ausgeschaltet. Solange diese Einstellung eingeschaltet ist, fragt eine sichtbare Seite den Server alle 10 Sekunden ab.",
       "maxAttachmentSizeDesc": "Maximale Größe in MB für jede neue Datei. Geben Sie eine ganze Zahl größer als null ein.",
       "maxAttachmentsPerRecordingDesc": "Maximale Anzahl von Dateien pro Aufnahme. Geben Sie eine ganze Zahl größer als null ein. Bereits angehängte Dateien bleiben erhalten, wenn die Grenze gesenkt wird.",
       "allowedAttachmentExtensionsDesc": "Endungen, die ein Eigentümer anhängen darf, getrennt durch Kommas, Leerzeichen oder Semikolons, zum Beispiel doc, docx, txt. Leer erlaubt jede Endung. Eine Datei gilt nach ihrer letzten Endung, ohne Groß- und Kleinschreibung. Bereits angehängte Dateien bleiben, wenn sich die Liste ändert.",
@@ -3625,6 +3626,16 @@
     "restoredToast": "Die Version wurde wiederhergestellt",
     "empty": "Es gibt noch keine früheren Versionen.",
     "failed": "Der Verlauf konnte nicht geladen werden"
+  },
+  "textUpdates": {
+    "transcriptBy": "Transkript aktualisiert von {{name}}",
+    "summaryBy": "Zusammenfassung aktualisiert von {{name}}",
+    "bothBy": "Transkript und Zusammenfassung aktualisiert von {{name}}",
+    "both": "Transkript und Zusammenfassung aktualisiert",
+    "transcribedAgain": "Erneut transkribiert",
+    "newSummary": "Neue Zusammenfassung",
+    "changed": "Der Text wurde geändert",
+    "load": "Neue Version laden"
   },
   "time": {
     "dayAgo": "Vor 1 Tag",

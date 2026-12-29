@@ -1,3 +1,4 @@
+{% from 'components/text-update-notice.html' import text_update_notice %}
 <!-- Desktop Summary Tab. Rebuilt as a flex column shell so the
      editing mode keeps its textarea at a FIXED full-height surface
      with the textarea's own scrollbar handling overflow — the
@@ -67,6 +68,7 @@
          editor falls back to its un-themed default appearance with
          auto-grow height that extends past the viewport. -->
     <div v-else class="pane-split__main flex flex-col overflow-hidden px-4 py-4">
+        {{ text_update_notice('summary') }}
         <div class="markdown-editor-container flex-1 min-h-0 flex flex-col">
             <textarea ref="summaryMarkdownEditor"
                       v-model="selectedRecording.summary"

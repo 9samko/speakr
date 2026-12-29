@@ -5,7 +5,7 @@
 
 import { saveTranscriptWithSpeakers } from '../utils/speaker-save.js';
 import { realSpeakers } from '../utils/speaker-labels.js';
-import { keepUnsaved, reloadRecording, saveOrAsk } from '../utils/text-conflict.js';
+import { giveUpEdits, keepUnsaved, reloadRecording, saveOrAsk } from '../utils/text-conflict.js';
 import { createSummaryFollowUp } from '../utils/summary-follow-up.js';
 import { isTranscriptNotReadyStatus } from '../utils/recording-status.js';
 
@@ -202,6 +202,14 @@ export function useSpeakers(state, utils, processedTranscription) {
         showAutoIdDropdown.value = false;
         // Clear the speaker map to prevent stale data from persisting
         speakerMap.value = {};
+    };
+
+    /** Close the dialog for a newer transcript. Resolves to false when the user keeps editing. */
+    const leaveSpeakerModal = async () => {
+        if (editedTranscriptData.value && !await giveUpEdits(selectedRecording.value, 'transcript',
+            JSON.stringify(editedTranscriptData.value), { t, fallbackMessage: t('errors.updateTranscriptFailed') })) return false;
+        closeSpeakerModal();
+        return true;
     };
 
     const saveTranscriptImmediately = async (transcriptData) => {
@@ -709,6 +717,7 @@ export function useSpeakers(state, utils, processedTranscription) {
         // Speaker modal
         openSpeakerModal,
         closeSpeakerModal,
+        leaveSpeakerModal,
         saveSpeakerNames,
 
         // Suggestions

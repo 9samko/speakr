@@ -44,3 +44,19 @@ export function versionLines(content) {
     }
     return lines;
 }
+
+/** One message for the changes ({ field, origin, actor }) an open page takes over; '' when there is none to tell. */
+export function updateMessage(changes, t) {
+    // Without an origin the text was cleared, or holds an error the page shows itself
+    const told = changes.filter((change) => change.origin);
+    if (!told.length) return '';
+    const transcript = told.find((change) => change.field === 'transcript');
+    if (told.every((change) => change.origin === 'generated')) {
+        return t(transcript ? 'textUpdates.transcribedAgain' : 'textUpdates.newSummary');
+    }
+    if (told.length === 1) {
+        return t(transcript ? 'textUpdates.transcriptBy' : 'textUpdates.summaryBy', { name: writerName(told[0].actor, t) });
+    }
+    const names = new Set(told.map((change) => (change.origin === 'generated' ? null : writerName(change.actor, t))));
+    return names.size === 1 ? t('textUpdates.bothBy', { name: [...names][0] }) : t('textUpdates.both');
+}

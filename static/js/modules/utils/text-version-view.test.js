@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { versionIcon, versionLines, versionTitle, writerName } from './text-version-view.js';
+import { updateMessage, versionIcon, versionLines, versionTitle, writerName } from './text-version-view.js';
 
 const t = (key, params) => (params ? `${key}(${params.name})` : key);
 const actor = (more = {}) => ({ kind: 'session', is_you: false, name: null, token: null, ...more });
@@ -44,5 +44,31 @@ describe('versionLines', () => {
 
     it('is null for a text without segments', () => {
         for (const text of [null, '', 'Plain text', '{"a":1}']) expect(versionLines(text)).toBeNull();
+    });
+});
+
+describe('updateMessage', () => {
+    const change = (field, origin, name) => ({ field, origin, actor: actor({ name }) });
+
+    it('names who changed a text', () => {
+        expect(updateMessage([change('transcript', 'edited', 'Olga')], t)).toBe('textUpdates.transcriptBy(Olga)');
+        expect(updateMessage([change('summary', 'restored', 'Olga')], t)).toBe('textUpdates.summaryBy(Olga)');
+    });
+
+    it('tells what Speakr made itself without a name', () => {
+        expect(updateMessage([change('summary', 'generated')], t)).toBe('textUpdates.newSummary');
+        expect(updateMessage([change('summary', 'generated'), change('transcript', 'generated')], t)).toBe('textUpdates.transcribedAgain');
+    });
+
+    it('is one message for two texts', () => {
+        const both = (first, second) => updateMessage([change('transcript', 'edited', first), change('summary', 'edited', second)], t);
+        expect(both('Olga', 'Olga')).toBe('textUpdates.bothBy(Olga)');
+        expect(both('Olga', 'Ben')).toBe('textUpdates.both');
+        expect(updateMessage([change('transcript', 'edited', 'Olga'), change('summary', 'generated')], t)).toBe('textUpdates.both');
+    });
+
+    it('is empty for a cleared text or an error', () => {
+        expect(updateMessage([change('summary', null)], t)).toBe('');
+        expect(updateMessage([], t)).toBe('');
     });
 });

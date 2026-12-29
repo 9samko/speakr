@@ -559,6 +559,7 @@
       "allowPublicAttachmentsDesc": "Les propriétaires peuvent inclure les fichiers d’un enregistrement dans des liens publics précis. Tant que ce réglage est désactivé, les fichiers sont aussi bloqués sur les liens existants. Le choix enregistré pour chaque lien s’applique de nouveau quand le réglage est réactivé.",
       "enableTextHistoryDesc": "Conserver les versions antérieures des transcriptions et des résumés. Toutes les personnes qui peuvent modifier un enregistrement peuvent les consulter et les restaurer. Désactivé par défaut. Tant que ce réglage est désactivé, les versions conservées sont masquées et aucune nouvelle n'est ajoutée.",
       "textHistoryLimitDesc": "Nombre de versions conservées de chaque transcription et de chaque résumé. Utilisez un nombre entier supérieur à zéro. Les versions les plus anciennes sont supprimées lorsqu'une nouvelle est ajoutée.",
+      "enableLiveUpdatesDesc": "Les enregistrements ouverts affichent une transcription ou un résumé modifié ailleurs, avec un message qui indique qui l'a modifié. Désactivé par défaut. Tant que ce réglage est activé, une page visible interroge le serveur toutes les 10 secondes.",
       "maxAttachmentSizeDesc": "Taille maximale en Mo de chaque nouveau fichier. Saisissez un nombre entier supérieur à zéro.",
       "maxAttachmentsPerRecordingDesc": "Nombre maximal de fichiers par enregistrement. Saisissez un nombre entier supérieur à zéro. Les fichiers déjà joints sont conservés quand la limite est abaissée.",
       "allowedAttachmentExtensionsDesc": "Extensions, séparées par des virgules, des espaces ou des points-virgules, qu’un propriétaire peut joindre, par exemple doc, docx, txt. Vide autorise toutes les extensions. Un fichier est jugé sur son extension finale, sans tenir compte de la casse. Les fichiers déjà joints restent lorsque la liste change.",
@@ -3625,6 +3626,16 @@
     "restoredToast": "La version a été restaurée",
     "empty": "Il n'y a pas encore de versions antérieures.",
     "failed": "L'historique n'a pas pu être chargé"
+  },
+  "textUpdates": {
+    "transcriptBy": "Transcription mise à jour par {{name}}",
+    "summaryBy": "Résumé mis à jour par {{name}}",
+    "bothBy": "Transcription et résumé mis à jour par {{name}}",
+    "both": "Transcription et résumé mis à jour",
+    "transcribedAgain": "Transcrit à nouveau",
+    "newSummary": "Nouveau résumé",
+    "changed": "Le texte a été modifié",
+    "load": "Charger la nouvelle version"
   },
   "time": {
     "dayAgo": "Il y a 1 jour",

@@ -1,3 +1,4 @@
+{% from 'components/text-update-notice.html' import text_update_notice %}
 <!-- Segment transcript editor.
      The transcript pane is the asr-editor-pane component
      (templates/components/asr-editor-pane.html, static/js/modules/asr-editor/):
@@ -14,6 +15,8 @@
             </span>
             <button @click="closeAsrEditorModal()" class="modal-close ml-auto" :title="t('buttons.close')" :aria-label="t('buttons.close')"><i class="fas fa-times"></i></button>
         </div>
+
+        {{ text_update_notice('transcript') }}
 
         <!-- Audio Player Section -->
         <div class="asr-editor-player border-b border-[var(--border-primary)] flex-shrink-0">

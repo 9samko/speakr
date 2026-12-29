@@ -11,7 +11,7 @@ import { realSpeakers } from '../utils/speaker-labels.js';
 import { audioAddress, holdPlayback, isAddressOf, replacedRevision, resumePlayback, revisionAfter } from '../utils/reload-players.js';
 import { loadEasyMDE } from '../utils/easymde-loader.js';
 import { saveRecordingMetadata } from '../utils/metadata-save.js';
-import { keepUnsaved, reloadRecording, saveOrAsk } from '../utils/text-conflict.js';
+import { giveUpEdits, keepUnsaved, reloadRecording, saveOrAsk } from '../utils/text-conflict.js';
 
 /**
  * Decide whether the sidebar should start collapsed.
@@ -622,6 +622,18 @@ export function useUI(state, utils, processedTranscription) {
             summaryMarkdownEditorInstance.value = null;
         }
         editingSummary.value = false;
+    };
+
+    // For a newer summary (text-updates.js): autosave waits, and the editor closes
+    // unless the user keeps editing (leaveSummaryEditor then resolves to false).
+    const holdSummaryAutosave = () => { summaryOutdated = true; };
+    const leaveSummaryEditor = async () => {
+        const editor = summaryMarkdownEditorInstance.value;
+        const content = editor ? editor.value() : tempSummaryContent.value;
+        if (content !== tempSummaryContent.value && !await giveUpEdits(selectedRecording.value, 'summary', content,
+            { t, fallbackMessage: t('messages.saveMetadataFailed') })) return false;
+        closeSummaryEditor();
+        return true;
     };
 
     const saveEditSummary = async () => {
@@ -2355,6 +2367,8 @@ export function useUI(state, utils, processedTranscription) {
         toggleEditSummary,
         cancelEditSummary,
         saveEditSummary,
+        holdSummaryAutosave,
+        leaveSummaryEditor,
         initializeSummaryMarkdownEditor,
         autoSaveSummary,
         toggleEditNotes,

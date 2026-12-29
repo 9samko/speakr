@@ -447,6 +447,11 @@ def test_a_wrong_secret_opens_nothing(world):
 # What a token with one scope may change: '+table' a new row, '-table' a deleted
 # one, 'table.column' a changed one, '@name' a call to a service. Everything
 # listed is seen in the test, so a line that is no longer needed fails too.
+# Who changed a text last, for open pages
+TEXT_CHANGE = {"+recording_text_change", "recording_text_change.version", "recording_text_change.origin",
+               "recording_text_change.actor_kind", "recording_text_change.actor_user_id",
+               "recording_text_change.actor_token_id"}
+
 SCOPE_EFFECTS = {
     "read": set(),
     "write": {
@@ -457,7 +462,7 @@ SCOPE_EFFECTS = {
         "+folder", "folder.name", "folder.naming_template_id", "folder.export_template_id", "folder.retention_days",
         "+speaker", "speaker.name", "speaker.email", "+speaker_snippet", "-speaker_snippet",
         "+recording_external_ref", "-recording_external_ref", "+recording_attachment", "+inquire_session",
-        "+recording_text_version",
+        "+recording_text_version", *TEXT_CHANGE,
         "+transcript_template", "transcript_template.name", "transcript_template.template",
         "+initial_prompt_template", "initial_prompt_template.name", "initial_prompt_template.template",
         "+export_template", "export_template.name", "export_template.template",
@@ -480,12 +485,12 @@ SCOPE_EFFECTS = {
         "+token_usage", "@model",
         # A new transcription or summary replaces what the earlier one made
         "recording.status", "recording.error_message", "recording.title", "recording.title_source",
-        "recording.transcription", "recording.summary", "recording.export_filename", "-event", "+recording_text_version",
+        "recording.transcription", "recording.summary", "recording.export_filename", "-event", "+recording_text_version", *(TEXT_CHANGE - {"recording_text_change.origin"}),
     },
     "delete": {
         "-recording", "recording.audio_deleted_at", "recording.folder_id", "@storage_delete", "+recording_tombstone",
         "-event", "-processing_job", "-recording_attachment", "-recording_tags", "-share", "-internal_share",
-        "-recording_text_version",
+        "-recording_text_version", "-recording_text_change",
         "-shared_recording_state", "-transcript_chunk", "-tag", "-folder",
         "-speaker", "-speaker_snippet", "-speaker_voice_sample", "speaker_voice_sample.recording_id",
         "-transcript_template", "-initial_prompt_template", "-export_template", "-naming_template",
@@ -585,7 +590,7 @@ OWN_STATE = {"shared_recording_state.is_inbox (mine)", "shared_recording_state.i
 EDITS = OWN_STATE | {
     "recording.title", "recording.title_source", "recording.participants", "recording.transcription",
     "recording.summary", "recording.status", "recording.export_filename", "-event", "-speaker_snippet",
-    "+recording_external_ref (mine)", "+processing_job (mine)", "+recording_text_version",
+    "+recording_external_ref (mine)", "+processing_job (mine)", "+recording_text_version", *TEXT_CHANGE,
     # Work that follows from an edit is the owner's: the search index and the tokens of a new title
     "+processing_job index_chunks", "+token_usage",
 }
@@ -813,7 +818,7 @@ def test_no_row_names_a_deleted_row(world):
 # A read changes nothing. A change is allowed when the route asked for one of
 # the effects that include it and got a yes.
 _NEW_TEXT = {"recording.title", "recording.title_source", "recording.transcription", "recording.summary",
-             "recording.export_filename", "recording.status", "+processing_job", "+recording_text_version"}
+             "recording.export_filename", "recording.status", "+processing_job", "+recording_text_version", *TEXT_CHANGE}
 _SHARED = {"+internal_share", "+shared_recording_state"}
 _UNSHARED = {"-internal_share", "+recording_tombstone"}
 MAY_CHANGE = {
@@ -827,9 +832,9 @@ MAY_CHANGE = {
     "edit": _NEW_TEXT | {"recording.participants", "+recording_external_ref", "-recording_external_ref"},
     "name_speakers": {"recording.transcription", "recording.participants", "recording.export_filename",
                       "recording.status", "+processing_job", "+speaker_snippet", "-speaker_snippet",
-                      "+recording_text_version"},
+                      "+recording_text_version", "+recording_text_change"},
     "delete_event": {"-event"},
-    "reprocess": _NEW_TEXT | {"-event"},
+    "reprocess": (_NEW_TEXT - {"recording_text_change.origin"}) | {"-event"},
     "reset": {"recording.status", "recording.error_message"},
     "trim": {"+processing_job"},
     "index": {"+transcript_chunk", "-transcript_chunk"},
@@ -849,7 +854,7 @@ MAY_CHANGE = {
     "delete": {"+recording_tombstone", "speaker_voice_sample.recording_id"} | {f"-{table}" for table in (
         "recording", "event", "processing_job", "recording_attachment", "recording_external_ref", "recording_tags",
         "share", "internal_share", "shared_recording_state", "speaker_snippet", "transcript_chunk",
-        "recording_text_version")},
+        "recording_text_version", "recording_text_change")},
 }
 # Effects that no request here causes, with the test that shows them
 NOT_CAUSED = {"end_job": "tests/test_changes_by_others.py"}

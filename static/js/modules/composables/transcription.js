@@ -7,7 +7,7 @@
 
 // Guarded: the module can run before i18n.js has loaded.
 import { isTranscriptNotReadyStatus } from '../utils/recording-status.js';
-import { keepUnsaved, reloadRecording, saveError, saveOrAsk } from '../utils/text-conflict.js';
+import { giveUpEdits, keepUnsaved, reloadRecording, saveError, saveOrAsk } from '../utils/text-conflict.js';
 
 const t = (key, params) => (window.i18n ? window.i18n.t(key, params) : key);
 
@@ -67,6 +67,16 @@ export function useTranscription(state, utils) {
     const closeTextEditorModal = () => {
         showTextEditorModal.value = false;
         editingTranscriptionContent.value = '';
+    };
+
+    /** Close the editor for a newer transcript. Resolves to false when the user keeps editing. */
+    const leaveTextEditor = async () => {
+        const content = editingTranscriptionContent.value;
+        const edited = content !== (selectedRecording.value?.transcription || '');
+        if (edited && !await giveUpEdits(selectedRecording.value, 'transcript', content,
+            { t, fallbackMessage: t('errors.updateTranscriptionFailed') })) return false;
+        closeTextEditorModal();
+        return true;
     };
 
     const saveTranscription = async () => {
@@ -147,6 +157,7 @@ export function useTranscription(state, utils) {
         openTranscriptionEditor,
         openTextEditorModal,
         closeTextEditorModal,
+        leaveTextEditor,
         saveTranscription,
 
         // Save

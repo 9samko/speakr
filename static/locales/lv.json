@@ -559,6 +559,7 @@
       "allowPublicAttachmentsDesc": "Īpašnieki var iekļaut ieraksta failus atsevišķās publiskajās saitēs. Kamēr šis iestatījums ir izslēgts, faili ir bloķēti arī esošajās saitēs. Kad iestatījums tiek ieslēgts atkal, atkal ir spēkā katrai saitei saglabātā izvēle.",
       "enableTextHistoryDesc": "Glabāt transkripciju un kopsavilkumu agrākās versijas. Tās var skatīt un atjaunot visi, kas var rediģēt ierakstu. Pēc noklusējuma izslēgts. Kamēr šis iestatījums ir izslēgts, saglabātās versijas ir paslēptas un jaunas netiek pievienotas.",
       "textHistoryLimitDesc": "Katras transkripcijas un katra kopsavilkuma glabājamo versiju skaits. Izmantojiet veselu skaitli, kas lielāks par nulli. Vecākās versijas tiek noņemtas, kad tiek pievienota jauna.",
+      "enableLiveUpdatesDesc": "Atvērtie ieraksti parāda transkripciju vai kopsavilkumu, kas mainīts citur, ar ziņojumu, kurš to mainīja. Pēc noklusējuma izslēgts. Kamēr šis iestatījums ir ieslēgts, redzama lapa vaicā serverim ik pēc 10 sekundēm.",
       "maxAttachmentSizeDesc": "Katra jauna faila maksimālais lielums MB. Ievadiet veselu skaitli, kas lielāks par nulli.",
       "maxAttachmentsPerRecordingDesc": "Maksimālais failu skaits vienam ierakstam. Ievadiet veselu skaitli, kas lielāks par nulli. Jau pievienotie faili tiek saglabāti, kad limits tiek samazināts.",
       "allowedAttachmentExtensionsDesc": "Ar komatiem, atstarpēm vai semikoliem atdalīti paplašinājumi, ko īpašnieks drīkst pievienot, piemēram, doc, docx, txt. Tukšs atļauj jebkuru paplašinājumu. Fails tiek vērtēts pēc pēdējā paplašinājuma, nešķirojot lielos un mazos burtus. Jau pievienotie faili paliek, kad saraksts mainās.",
@@ -3625,6 +3626,16 @@
     "restoredToast": "Versija ir atjaunota",
     "empty": "Agrāku versiju vēl nav.",
     "failed": "Vēsturi neizdevās ielādēt"
+  },
+  "textUpdates": {
+    "transcriptBy": "Transkripciju atjaunināja: {{name}}",
+    "summaryBy": "Kopsavilkumu atjaunināja: {{name}}",
+    "bothBy": "Transkripciju un kopsavilkumu atjaunināja: {{name}}",
+    "both": "Transkripcija un kopsavilkums atjaunināti",
+    "transcribedAgain": "Transkribēts vēlreiz",
+    "newSummary": "Jauns kopsavilkums",
+    "changed": "Teksts ir mainīts",
+    "load": "Ielādēt jauno versiju"
   },
   "time": {
     "dayAgo": "pirms 1 dienas",

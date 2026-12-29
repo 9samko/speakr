@@ -134,6 +134,7 @@ NOT_AUDITED = {
     'recordings.process_recording_chunks_endpoint': 'rebuilds the search index',
     'speakers.get_speaker_suggestions': 'names of saved speakers for the dialog',
     'text_versions.list_text_versions': 'times and writers of the versions, no content',
+    'text_versions.get_text_updates': 'status poll (BACKGROUND_ENDPOINTS)',
     'text_versions.keep_unsaved_text': 'edits kept beside the recording, which stays as it is',
     # Later phase: questions to a model about a recording
     'recordings.auto_identify_speakers': 'phase 2, with chat: a suggestion from the model, nothing is stored',

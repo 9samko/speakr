@@ -184,6 +184,8 @@ def _web_recording(recording, context=None, batch=None, duplicate_info_map=None)
     data['summary_version'] = text_version(recording.summary)
     if system_settings.get('enable_text_history'):
         data['text_history'] = True
+    if system_settings.get('enable_live_updates'):
+        data['live_updates'] = True
     if system_settings.get('enable_attachments'):
         data['attachments'] = [item.to_dict() for item in recording.attachments]
     return data

@@ -15,6 +15,7 @@ import { useUI } from './modules/composables/ui.js';
 import { useUiTheme } from './modules/composables/ui-theme.js';
 import { useModals } from './modules/composables/modals.js';
 import { useAttachments } from './modules/composables/attachments.js';
+import { useTextUpdates } from './modules/composables/text-updates.js';
 import { useTextVersions } from './modules/composables/text-versions.js';
 import { useSharing } from './modules/composables/sharing.js';
 import { resolveSearchScope } from './modules/utils/share-picker.js';
@@ -3216,6 +3217,15 @@ document.addEventListener('DOMContentLoaded', async () => {
             // Speakers composable needs processedTranscription and scrollToSegmentIndex
             const speakersComposable = useSpeakers(state, utils, processedTranscription);
             const speakerModalComposable = useSpeakerModal(state, utils);
+            const textUpdatesComposable = useTextUpdates(state, utils, [
+                { field: 'summary', isOpen: () => editingSummary.value, hold: uiComposable.holdSummaryAutosave, leave: uiComposable.leaveSummaryEditor },
+                { field: 'transcript', isOpen: () => showAsrEditorModal.value && !viewingTranslation.value, hold: asrEditorComposable.holdAsrAutosave, leave: asrEditorComposable.leaveAsrEditor },
+                { field: 'transcript', isOpen: () => showTextEditorModal.value && !viewingTranslation.value, leave: transcriptionComposable.leaveTextEditor },
+                { field: 'transcript', isOpen: () => showSpeakerModal.value, leave: speakersComposable.leaveSpeakerModal },
+                // Loading the recording again would replace what is typed there
+                { field: null, isOpen: () => showAsrEditorModal.value || showTextEditorModal.value || editingTitle.value
+                    || editingNotes.value || editingParticipants.value || editingMeetingDate.value },
+            ]);
 
             // The phone layout: sheets, the list as a screen, the details line,
             // the player strip and the composer (templates/components/phone/).
@@ -5666,6 +5676,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 ...modalsComposable,
                 ...attachmentsComposable,
                 ...textVersionsComposable,
+                ...textUpdatesComposable,
                 ...sharingComposable,
                 ...reprocessComposable,
                 ...transcriptionComposable,

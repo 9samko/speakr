@@ -62,6 +62,12 @@ Speakr can keep earlier versions of the transcript and the summary of a recordin
 
 Versions are deleted with their recording. Each version is a complete text in the database, so a long transcript that is edited often takes up to `text_history_limit` times its size.
 
+## Changes made elsewhere
+
+An open recording can follow changes of its transcript and summary that are made in another tab, by another person or through the API (see [Changes Made Elsewhere](../user-guide/transcripts.md#changes-made-elsewhere)). This is off on a new installation. To turn it on, open **Admin → System Settings**, edit `enable_live_updates` and save it as on, or set `ENABLE_LIVE_UPDATES=true` in `.env`. It takes effect without a restart, for recordings opened from then on.
+
+While it is on, a page that shows a recording asks the server every 10 seconds whether a text has changed. The answer holds no text. A page in the background does not ask.
+
 ## ASR Timeout Settings
 
 The ASR timeout determines how long Speakr will wait for advanced transcription services to complete their work. The default 1,800 seconds (30 minutes) handles most recordings, but you might need to adjust based on your transcription service and typical file sizes.
@@ -440,6 +446,7 @@ The settings below can be set on this page or in `.env`. Until an admin saves a 
 | `enable_internal_sharing` | `ENABLE_INTERNAL_SHARING` |
 | `enable_live_text` | `ENABLE_LIVE_TEXT` |
 | `live_text_as_transcript` | `LIVE_TEXT_AS_TRANSCRIPT` |
+| `enable_live_updates` | `ENABLE_LIVE_UPDATES` |
 | `enable_public_sharing` | `ENABLE_PUBLIC_SHARING` |
 | `enable_stream_options` | `ENABLE_STREAM_OPTIONS` |
 | `enable_text_history` | `ENABLE_TEXT_HISTORY` |

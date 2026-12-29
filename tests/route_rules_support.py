@@ -606,6 +606,7 @@ def estate(user_id, prefix, target):
                          kind="deal", ref=f"{prefix}-1").id
     ids["text_version"] = add(models.RecordingTextVersion, recording_id=recording.id, field="summary",
                               origin="edited", content="Earlier.", version="0").id
+    add(models.RecordingTextChange, recording_id=recording.id, field="summary", version="0")
     ids["attachment"] = add(models.RecordingAttachment, recording_id=recording.id, filename="a.txt", file_size=3,
                             locator=f"local://{prefix}-a.txt").id
     ids["share"] = add(models.Share, recording_id=recording.id, user_id=user_id, public_id=f"{prefix}pub{n}",
@@ -672,7 +673,7 @@ def estate(user_id, prefix, target):
 # --- the people --------------------------------------------------------------------------------------
 
 SETTINGS = {"enable_internal_sharing": "true", "enable_public_sharing": "true", "enable_folders": "true",
-            "enable_attachments": "true", "enable_text_history": "true", "enable_live_text": "true", "allow_public_attachments": "true", "enable_voice_identify": "true",
+            "enable_attachments": "true", "enable_text_history": "true", "enable_live_updates": "true", "enable_live_text": "true", "allow_public_attachments": "true", "enable_voice_identify": "true",
             "enable_incognito_mode": "true", "meeting_calendar_enabled": "true", "user_search_scope": "groups",
             "permission_create_groups": "selected", "enable_email_verification": "true"}
 

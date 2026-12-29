@@ -1,3 +1,4 @@
+{% from 'components/text-update-notice.html' import text_update_notice %}
 <!-- Identify Speakers modal, rebuilt for #395.
 
      State and behaviour: composables/speaker-modal.js (list order, filter,
@@ -34,6 +35,8 @@
                 <i class="fas fa-times"></i>
             </button>
         </div>
+
+        {{ text_update_notice('transcript') }}
 
         <div v-if="modalSpeakers.length > 16"
              class="banner banner--warn"

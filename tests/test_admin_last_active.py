@@ -246,11 +246,12 @@ def test_every_background_endpoint_is_a_registered_route():
 
 
 # Polled by notifications.js, app.modular.js (job queue), reprocess.js and
-# summary-follow-up.js (status), csrf-refresh.js.
+# summary-follow-up.js (status), text-updates.js, csrf-refresh.js.
 @pytest.mark.parametrize('path, method', [
     ('/api/notifications/count', 'GET'),
     ('/api/recordings/job-queue-status', 'GET'),
     ('/recording/1/status', 'GET'),
+    ('/api/recordings/1/status/texts', 'GET'),
     ('/api/csrf-token', 'GET'),
 ])
 def test_addresses_polled_by_the_front_end_are_background_endpoints(path, method):
@@ -263,6 +264,7 @@ def test_addresses_polled_by_the_front_end_are_background_endpoints(path, method
     ('GET', '/api/notifications/count'),
     ('GET', '/api/recordings/job-queue-status'),
     ('GET', '/recording/999999/status'),
+    ('GET', '/api/recordings/999999/status/texts'),
     ('GET', '/status/999999'),
     ('POST', '/api/recordings/batch-status'),
     ('GET', '/api/csrf-token'),

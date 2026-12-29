@@ -559,6 +559,7 @@
       "allowPublicAttachmentsDesc": "Los propietarios pueden incluir los archivos de una grabación en enlaces públicos concretos. Mientras este ajuste está desactivado, los archivos también quedan bloqueados en los enlaces existentes. Al activarlo de nuevo se aplica otra vez la opción guardada en cada enlace.",
       "enableTextHistoryDesc": "Conservar las versiones anteriores de las transcripciones y los resúmenes. Todas las personas que pueden editar una grabación pueden verlas y restaurarlas. Desactivado de forma predeterminada. Mientras esté desactivado, las versiones conservadas se ocultan y no se añaden nuevas.",
       "textHistoryLimitDesc": "Número de versiones que se conservan de cada transcripción y de cada resumen. Use un número entero mayor que cero. Las versiones más antiguas se eliminan al añadir una nueva.",
+      "enableLiveUpdatesDesc": "Las grabaciones abiertas muestran una transcripción o un resumen que se ha cambiado en otro lugar, con un mensaje que indica quién lo cambió. Desactivado de forma predeterminada. Mientras esté activado, una página visible consulta al servidor cada 10 segundos.",
       "maxAttachmentSizeDesc": "Tamaño máximo en MB de cada archivo nuevo. Use un número entero mayor que cero.",
       "maxAttachmentsPerRecordingDesc": "Número máximo de archivos en una grabación. Use un número entero mayor que cero. Los archivos ya adjuntos se conservan cuando se reduce el límite.",
       "allowedAttachmentExtensionsDesc": "Extensiones, separadas por comas, espacios o punto y coma, que un propietario puede adjuntar, como doc, docx, txt. Vacío permite cualquier extensión. El archivo se juzga por su extensión final, sin distinguir mayúsculas. Los archivos ya adjuntos se conservan cuando cambia la lista.",
@@ -3625,6 +3626,16 @@
     "restoredToast": "Se restauró la versión",
     "empty": "Aún no hay versiones anteriores.",
     "failed": "No se pudo cargar el historial"
+  },
+  "textUpdates": {
+    "transcriptBy": "Transcripción actualizada por {{name}}",
+    "summaryBy": "Resumen actualizado por {{name}}",
+    "bothBy": "Transcripción y resumen actualizados por {{name}}",
+    "both": "Transcripción y resumen actualizados",
+    "transcribedAgain": "Transcrito de nuevo",
+    "newSummary": "Nuevo resumen",
+    "changed": "El texto ha cambiado",
+    "load": "Cargar la nueva versión"
   },
   "time": {
     "dayAgo": "Hace 1 día",

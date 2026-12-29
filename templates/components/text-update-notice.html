@@ -1,0 +1,9 @@
+{# The open text was changed elsewhere (composables/text-updates.js). At the top
+   of its editor, so that it covers neither the text nor the Save buttons. #}
+{% macro text_update_notice(field) %}
+<div v-if="textUpdateNotice('{{ field }}')" class="banner banner--info text-update-notice" role="status" data-text-update="{{ field }}">
+    <i class="fas fa-info-circle" aria-hidden="true"></i>
+    <span class="flex-1 min-w-0" v-text="textUpdateNotice('{{ field }}')"></span>
+    <button type="button" class="btn btn--sm btn--ghost" @click="loadTextUpdate('{{ field }}')" v-text="t('textUpdates.load')"></button>
+</div>
+{% endmacro %}

@@ -69,6 +69,18 @@ export async function keepUnsaved(recording, field, content, fallbackMessage) {
     if (!response.ok) throw saveError(await response.json(), fallbackMessage);
 }
 
+/**
+ * Whether unsaved edits may go for a newer text: they are kept in the history
+ * of the recording, or without one the user agrees to discard them.
+ */
+export async function giveUpEdits(recording, field, content, { t, fallbackMessage }) {
+    if (recording.text_history) {
+        await keepUnsaved(recording, field, content, fallbackMessage);
+        return true;
+    }
+    return !!(await confirmDialog({ message: t('asrEditor.discardConfirm'), confirmLabel: t('common.discard'), danger: true }));
+}
+
 /** Load the stored recording again and show it on the page. Resolves to it, or null. */
 export async function reloadRecording({ recordings, selectedRecording }, recordingId) {
     const response = await fetch(`/api/recordings/${recordingId}`);

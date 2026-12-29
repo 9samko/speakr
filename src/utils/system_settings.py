@@ -95,6 +95,10 @@ SETTINGS = (
     HotSetting('text_history_limit', 'TEXT_HISTORY_LIMIT', INTEGER, 20,
                'Number of versions kept of each transcript and of each summary.',
                positive=True, consumers=('src.services.text_history',)),
+    HotSetting('enable_live_updates', 'ENABLE_LIVE_UPDATES', BOOLEAN, False,
+               'Open recordings show a transcript or summary that was changed elsewhere, with who changed it. '
+               'Off by default.',
+               consumers=('src.api.recordings', 'src.services.text_updates')),
     HotSetting('allow_public_attachments', 'ALLOW_PUBLIC_ATTACHMENTS', BOOLEAN, True,
                'Allow owners to include attachments in public links. Each link must opt in.',
                consumers=('src.services.public_shares',)),

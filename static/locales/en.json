@@ -559,6 +559,7 @@
       "allowPublicAttachmentsDesc": "Owners can include the files of a recording in individual public links. While this setting is off, files are also blocked on existing links. The choice saved on each link applies again when the setting is turned back on.",
       "enableTextHistoryDesc": "Keep earlier versions of transcripts and summaries. Everyone who can edit a recording can view and restore them. Off by default. While this setting is off, versions that were kept are hidden and no new ones are added.",
       "textHistoryLimitDesc": "Number of versions kept of each transcript and of each summary. Use a whole number greater than zero. The oldest versions are removed when a new one is added.",
+      "enableLiveUpdatesDesc": "Open recordings show a transcript or summary that was changed elsewhere, with a message that names who changed it. Off by default. While this setting is on, a visible page asks the server every 10 seconds.",
       "maxAttachmentSizeDesc": "Maximum size in MB for each new file. Use a whole number greater than zero.",
       "maxAttachmentsPerRecordingDesc": "Maximum number of files on one recording. Use a whole number greater than zero. Files already attached are kept when the limit is lowered.",
       "allowedAttachmentExtensionsDesc": "Extensions an owner may attach, separated by commas, spaces or semicolons, such as doc, docx, txt. Leave empty to allow every extension. A file is judged by its final extension, ignoring case. Files already attached are kept when the list changes.",
@@ -3625,6 +3626,16 @@
     "restoredToast": "The version was restored",
     "empty": "There are no earlier versions yet.",
     "failed": "The history could not be loaded"
+  },
+  "textUpdates": {
+    "transcriptBy": "Transcript updated by {{name}}",
+    "summaryBy": "Summary updated by {{name}}",
+    "bothBy": "Transcript and summary updated by {{name}}",
+    "both": "Transcript and summary updated",
+    "transcribedAgain": "Transcribed again",
+    "newSummary": "New summary",
+    "changed": "The text was changed",
+    "load": "Load new version"
   },
   "time": {
     "dayAgo": "1 day ago",

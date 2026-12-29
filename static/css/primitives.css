@@ -1098,6 +1098,8 @@ html.dark select.field {
     background: var(--bg-tertiary);
     color: var(--text-primary);
 }
+/* At the top of an editor (templates/components/text-update-notice.html) */
+.text-update-notice { display: flex; flex-shrink: 0; margin: var(--sp-2) var(--sp-3); }
 .banner--info     { background: var(--bg-info-light);    border-color: var(--border-accent); color: var(--text-info-strong, var(--text-primary)); }
 .banner--success  { background: var(--bg-success-light); border-color: var(--border-success, var(--border-primary)); color: var(--text-primary); }
 .banner--warn     { background: var(--tint-warn);        border-color: var(--tint-warn-border); color: var(--text-primary); }

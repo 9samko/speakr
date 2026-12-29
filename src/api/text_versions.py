@@ -1,15 +1,17 @@
-"""The history of a transcript or summary (src/services/text_history.py)."""
+"""The history of a transcript or summary (src/services/text_history.py), and
+its latest change for open pages (src/services/text_updates.py)."""
 
 import json
 
 from flask import Blueprint, jsonify
 from flask_login import current_user, login_required
+from sqlalchemy.orm import load_only
 
 from src.api.access_http import authorized_response
 from src.database import db
-from src.models import RecordingTextVersion
-from src.services import audit, text_history
-from src.services.recording_access import EDIT
+from src.models import Recording, RecordingTextVersion
+from src.services import audit, text_history, text_updates
+from src.services.recording_access import EDIT, VIEW
 from src.utils.localization import api_error
 from src.utils.request_body import is_db_id, json_object_body
 
@@ -101,6 +103,19 @@ def restore_text_version(recording_id, text_version_id):
         reindex_recording_chunks_async(recording_id)
     export_recording(recording_id)
     return jsonify(success=True)
+
+
+@text_versions_bp.get('/api/recordings/<int:recording_id>/status/texts')
+@login_required
+def get_text_updates(recording_id):
+    """Asked for by every open recording on a timer, so it reads no text."""
+    if not text_updates.enabled() or not is_db_id(recording_id):
+        return jsonify(api_error('not_found')), 404
+    recording, error = authorized_response(recording_id, current_user, VIEW,
+                                           load_options=[load_only(Recording.id, Recording.user_id, Recording.status)])
+    if error:
+        return error
+    return jsonify(status=recording.status, texts=text_updates.latest(db.session, recording, current_user))
 
 
 def _restore_transcript(recording, content):

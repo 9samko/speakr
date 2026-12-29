@@ -10,8 +10,9 @@ the session.
 
 * API tokens are not affected: a request without a browser session is not
   looked at.
-* The requests a page sends by itself (PASSIVE_PATHS: the notification count,
-  the job queue status, the CSRF token refresh) are answered while the session
+* The requests a page sends by itself (_is_passive: the notification count,
+  the job queue status, the CSRF token refresh, the changes of an open
+  recording) are answered while the session
   is valid and do not count as activity, so an open tab left alone does time
   out.
 * The remember-me cookie is not accepted while a timeout is set. It would sign
@@ -31,6 +32,7 @@ APP_BASE_URL, and once per process for the first HTTPS request.
 """
 
 import logging
+import re
 import time
 
 from flask import g, request, session
@@ -47,7 +49,14 @@ PASSIVE_PATHS = frozenset({
     '/api/csrf-token',
 })
 
+# Asked for by an open recording, with its id (static/js/modules/composables/text-updates.js)
+_PASSIVE_RECORDING_PATH = re.compile(r'/api/recordings/\d+/status/texts')
+
 _https_cookie_warned = False
+
+
+def _is_passive(path):
+    return path in PASSIVE_PATHS or _PASSIVE_RECORDING_PATH.fullmatch(path) is not None
 
 
 def idle_timeout_minutes():
@@ -103,7 +112,7 @@ def _enforce_idle_timeout():
         g.session_idle_expired = True
         logger.info(f"Session of user {user_id} ended: no request for more than {minutes} minutes")
         return
-    if request.path in PASSIVE_PATHS and last is not None:
+    if _is_passive(request.path) and last is not None:
         return
     if not isinstance(last, (int, float)) or now - last >= RENEW_AFTER_SECONDS:
         session[LAST_ACTIVITY_KEY] = now

@@ -402,3 +402,10 @@ def test_the_warnings_are_logged_at_startup(caplog):
     assert any('embedding service (EMBEDDING_BASE_URL)' in r.getMessage() and r.levelno == logging.WARNING
                for r in caplog.records)
     assert ow.log_plain_http_warnings(app, {}) == []
+
+
+def test_an_open_recording_that_asks_for_changes_does_not_count_as_activity():
+    """The page asks every 10 seconds while enable_live_updates is on."""
+    assert session_policy._is_passive('/api/recordings/7/status/texts')
+    assert not session_policy._is_passive('/api/recordings/7')
+    assert not session_policy._is_passive('/api/recordings/7/text_versions/summary')

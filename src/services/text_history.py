@@ -85,19 +85,27 @@ def _version(recording_id, field, content, origin, actor=(None, None, None)):
 
 
 def record_changes(session, recording):
-    """Add the versions of a changed recording to the flush that stores it."""
+    """Add the versions of a changed recording to the flush that stores it,
+    and note the change for open pages (src/services/text_updates.py)."""
+    from src.services import text_updates
     attrs = sa_inspect(recording).attrs
     changed = [(field, column) for field, column in FIELDS.items()
                if column in attrs.keys() and attrs[column].history.has_changes()]
     if not changed:
         return
     with session.no_autoflush:
-        if not enabled():
+        history, live = enabled(), text_updates.enabled()
+        if not (history or live):
             return
         for field, column in changed:
             old, new = _previous(session, recording, column), getattr(recording, column)
-            if new != old:
+            if new == old:
+                continue
+            if history:
                 _record(session, recording.id, field, old, new)
+            if live:
+                actor, origin = _actor_and_origin()
+                text_updates.note(session, recording.id, field, new, actor, origin if _is_text(new) else None)
 
 
 def _record(session, recording_id, field, old, new):

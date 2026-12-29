@@ -1,4 +1,4 @@
-"""Earlier and current texts of a recording: its transcript and its summary."""
+"""Earlier and current texts of a recording, its transcript and its summary, and who changed them last."""
 
 from datetime import datetime
 
@@ -32,3 +32,23 @@ class RecordingTextVersion(db.Model):
 
     recording = db.relationship('Recording', backref=db.backref(
         'text_versions', lazy=True, cascade='all, delete-orphan'))
+
+
+class RecordingTextChange(db.Model):
+    """The latest change of one text of a recording. Written by src/services/text_updates.py."""
+
+    __tablename__ = 'recording_text_change'
+
+    id = db.Column(db.Integer, primary_key=True)
+    recording_id = db.Column(db.Integer, db.ForeignKey('recording.id', ondelete='CASCADE'),
+                             nullable=False, index=True)
+    field = db.Column(db.String(16), nullable=False)
+    version = db.Column(db.String(16), nullable=False)
+    origin = db.Column(db.String(16), nullable=True)    # None: cleared, or an error in its place
+    # As in RecordingTextVersion
+    actor_kind = db.Column(db.String(12), nullable=True)
+    actor_user_id = db.Column(db.Integer, nullable=True)
+    actor_token_id = db.Column(db.Integer, nullable=True)
+
+    recording = db.relationship('Recording', backref=db.backref(
+        'text_changes', lazy=True, cascade='all, delete-orphan'))

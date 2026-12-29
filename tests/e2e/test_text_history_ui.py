@@ -55,8 +55,8 @@ class Elsewhere:
             "Content-Type": "application/json", "X-CSRFToken": self.app.csrf()})
         assert reply.ok, f"{path}: HTTP {reply.status} {reply.text()[:200]}"
 
-    def setting(self, value):
-        self.post("/admin/settings", {"key": "enable_text_history", "value": value, "setting_type": "boolean"})
+    def setting(self, value, key="enable_text_history"):
+        self.post("/admin/settings", {"key": key, "value": value, "setting_type": "boolean"})
 
     def summary(self, text):
         self.post("/save", {"id": self.id, "summary": text})

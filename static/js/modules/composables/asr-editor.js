@@ -326,6 +326,19 @@ export function useAsrEditor(state, utils, { saveTranscriptionContent }) {
      * Another transcript is stored, and nothing was saved. An autosave says so
      * once and stops; the user's own save then asks what to do.
      */
+    // For a newer text (text-updates.js): the message there takes the place of the toast
+    const holdAsrAutosave = () => { if (current()) current().outdated = true; };
+    const leaveAsrEditor = async () => {
+        const session = current();
+        if (!session) return true;
+        const keep = session.model.dirty && !!selectedRecording.value.text_history;
+        if (keep) {
+            session.model.endBurst();
+            await keepUnsaved(selectedRecording.value, 'transcript', JSON.stringify(session.model.toJSON()), t('errors.updateTranscriptFailed'));
+        }
+        // Without a history it asks before it discards edits
+        return closeAsrEditorModal({ force: keep });
+    };
     const pauseAutosave = (session, auto) => {
         if (auto && !session.outdated) showToast(t('textConflict.autosavePaused'), 'fa-exclamation-triangle', 8000, 'warning');
         session.outdated = true;
@@ -549,6 +562,8 @@ export function useAsrEditor(state, utils, { saveTranscriptionContent }) {
         openAsrEditorModal,
         openAsrEditorAtSegment,
         closeAsrEditorModal,
+        holdAsrAutosave,
+        leaveAsrEditor,
         saveAsrTranscription,
         canRegenerateSummary,
         canTrimRecording,
