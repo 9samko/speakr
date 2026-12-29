@@ -557,6 +557,8 @@
       "defaultSummaryPromptDesc": "Prompt de resumen para los usuarios que no han definido el suyo.",
       "enableAttachmentsDesc": "Los propietarios pueden adjuntar archivos a las grabaciones, y todas las personas con acceso a una grabación pueden descargarlos. Desactivado de forma predeterminada. Mientras este ajuste está desactivado, los archivos existentes se conservan, pero quedan ocultos y no se pueden descargar. El propietario puede seguir eliminándolos mediante la API.",
       "allowPublicAttachmentsDesc": "Los propietarios pueden incluir los archivos de una grabación en enlaces públicos concretos. Mientras este ajuste está desactivado, los archivos también quedan bloqueados en los enlaces existentes. Al activarlo de nuevo se aplica otra vez la opción guardada en cada enlace.",
+      "enableTextHistoryDesc": "Conservar las versiones anteriores de las transcripciones y los resúmenes. Todas las personas que pueden editar una grabación pueden verlas y restaurarlas. Desactivado de forma predeterminada. Mientras esté desactivado, las versiones conservadas se ocultan y no se añaden nuevas.",
+      "textHistoryLimitDesc": "Número de versiones que se conservan de cada transcripción y de cada resumen. Use un número entero mayor que cero. Las versiones más antiguas se eliminan al añadir una nueva.",
       "maxAttachmentSizeDesc": "Tamaño máximo en MB de cada archivo nuevo. Use un número entero mayor que cero.",
       "maxAttachmentsPerRecordingDesc": "Número máximo de archivos en una grabación. Use un número entero mayor que cero. Los archivos ya adjuntos se conservan cuando se reduce el límite.",
       "allowedAttachmentExtensionsDesc": "Extensiones, separadas por comas, espacios o punto y coma, que un propietario puede adjuntar, como doc, docx, txt. Vacío permite cualquier extensión. El archivo se juzga por su extensión final, sin distinguir mayúsculas. Los archivos ya adjuntos se conservan cuando cambia la lista.",
@@ -3605,6 +3607,24 @@
     "loadNew": "Cargar el texto nuevo",
     "saveAnyway": "Guardar de todos modos",
     "autosavePaused": "El texto se modificó en otro lugar, por lo que el guardado automático está en pausa. Pulse Guardar para elegir qué texto conservar."
+  },
+  "textHistory": {
+    "transcriptTitle": "Historial de la transcripción",
+    "summaryTitle": "Historial del resumen",
+    "editedBy": "Editado por {{name}}",
+    "restoredBy": "Restaurado por {{name}}",
+    "unsavedBy": "Cambios sin guardar de {{name}}",
+    "generatedTranscript": "Transcrito",
+    "generatedSummary": "Resumen generado",
+    "original": "Antes de activar el historial",
+    "you": "usted",
+    "somebody": "otra persona",
+    "current": "Actual",
+    "notSaved": "Sin guardar",
+    "restore": "Restaurar esta versión",
+    "restoredToast": "Se restauró la versión",
+    "empty": "Aún no hay versiones anteriores.",
+    "failed": "No se pudo cargar el historial"
   },
   "time": {
     "dayAgo": "Hace 1 día",

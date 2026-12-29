@@ -129,6 +129,17 @@ The ASR editor includes several quality-of-life features for working through lon
 
 **Double-Click to Edit**: Double-clicking any segment in the simple transcript view opens the ASR editor and scrolls directly to that segment. The target row is briefly highlighted so it stands out among the others.
 
+### History
+
+When your administrator has turned the history on, a clock button beside the Edit button of the transcript and of the summary opens the earlier versions. On a phone, both are in **Actions**. The list names who stored each version and when. An entry that Speakr made itself is shown as **Transcribed** or **Summary generated**.
+
+Select a version to read it, and **Restore this version** to use it again. The text it replaces stays in the history, so restoring can be undone. When you choose **Load the new text** after a change made elsewhere, your own text is kept in the history as unsaved changes.
+
+- Each save is a version. Autosaves that follow each other within ten minutes are one version.
+- Everyone who can edit the recording can view and restore its versions. The name of an API token is shown only to the person it belongs to.
+- The oldest versions are removed when there are more than your administrator allows, 20 by default, and all of them are deleted with the recording.
+- Incognito recordings have no history.
+
 ## View Options
 
 The transcription panel offers two display modes to suit different preferences:

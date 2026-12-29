@@ -7,7 +7,7 @@
 
 // Guarded: the module can run before i18n.js has loaded.
 import { isTranscriptNotReadyStatus } from '../utils/recording-status.js';
-import { reloadRecording, saveError, saveOrAsk } from '../utils/text-conflict.js';
+import { keepUnsaved, reloadRecording, saveError, saveOrAsk } from '../utils/text-conflict.js';
 
 const t = (key, params) => (window.i18n ? window.i18n.t(key, params) : key);
 
@@ -94,7 +94,7 @@ export function useTranscription(state, utils) {
             const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
             const payload = viewingTranslation.value
                 ? { transcription_translation: content }
-                : { transcription: content, ...(base != null ? { transcription_version: base } : {}) };
+                : { transcription: content, ...(base != null ? { transcription_version: base } : {}), ...(ask ? {} : { autosave: true }) };
             const response = await fetch(`/recording/${selectedRecording.value.id}/update_transcription`, {
                 method: 'POST',
                 headers: {
@@ -111,7 +111,10 @@ export function useTranscription(state, utils) {
 
         try {
             const { outcome, data } = await saveOrAsk(save, version, { t, ask });
-            if (outcome === 'load') return 'load';
+            if (outcome === 'load') {
+                await keepUnsaved(selectedRecording.value, 'transcript', content, t('errors.updateTranscriptionFailed'));
+                return 'load';
+            }
             if (outcome !== 'saved') return ask ? false : 'paused';
 
             // Update recording

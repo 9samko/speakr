@@ -557,6 +557,8 @@
       "defaultSummaryPromptDesc": "用于未设置自己提示的用户的摘要提示。",
       "enableAttachmentsDesc": "所有者可以为录音添加文件，有权访问录音的所有人都可以下载。默认关闭。此设置关闭期间，已有文件会保留，但被隐藏且无法下载。所有者仍可通过 API 删除这些文件。",
       "allowPublicAttachmentsDesc": "所有者可以在单个公开链接中包含录音的文件。此设置关闭期间，已有链接上的文件也会被阻止。重新开启此设置后，每个链接保存的选择再次生效。",
+      "enableTextHistoryDesc": "保留转录和摘要的早期版本。所有可以编辑录音的人都可以查看和恢复这些版本。默认关闭。关闭此设置时，已保留的版本会被隐藏，并且不会添加新版本。",
+      "textHistoryLimitDesc": "每份转录和每份摘要保留的版本数量。请使用大于零的整数。添加新版本时会删除最旧的版本。",
       "maxAttachmentSizeDesc": "每个新文件的大小上限（MB）。请填写大于零的整数。",
       "maxAttachmentsPerRecordingDesc": "每个录音的文件数量上限。请填写大于零的整数。降低上限时，已添加的文件会保留。",
       "allowedAttachmentExtensionsDesc": "所有者可以附加的扩展名，以逗号、空格或分号分隔，例如 doc, docx, txt。留空则允许任何扩展名。文件以其最终扩展名判断，不区分大小写。列表更改后，已附加的文件仍然保留。",
@@ -3605,6 +3607,24 @@
     "loadNew": "加载新文本",
     "saveAnyway": "仍然保存",
     "autosavePaused": "文本已在其他地方更改，因此自动保存已暂停。请点击“保存”以选择保留哪个文本。"
+  },
+  "textHistory": {
+    "transcriptTitle": "转录历史",
+    "summaryTitle": "摘要历史",
+    "editedBy": "由{{name}}编辑",
+    "restoredBy": "由{{name}}恢复",
+    "unsavedBy": "{{name}}未保存的更改",
+    "generatedTranscript": "已转录",
+    "generatedSummary": "已生成摘要",
+    "original": "历史功能开启之前",
+    "you": "您",
+    "somebody": "其他人",
+    "current": "当前",
+    "notSaved": "未保存",
+    "restore": "恢复此版本",
+    "restoredToast": "已恢复该版本",
+    "empty": "还没有更早的版本。",
+    "failed": "无法加载历史"
   },
   "time": {
     "dayAgo": "1 天前",

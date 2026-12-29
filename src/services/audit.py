@@ -334,7 +334,7 @@ def _clean_details(event, details):
     return clean
 
 
-def _request_actor():
+def request_actor():
     """(actor_kind, actor_user_id, actor_token_id) of the current request."""
     from flask import has_request_context
     if not has_request_context():
@@ -423,7 +423,7 @@ def _build(event, *, recording=None, recording_id=None, recording_owner_id=None,
     from flask import has_request_context, request
     in_request = has_request_context()
     if actor_kind is None:
-        actor_kind, req_user_id, req_token_id = _request_actor()
+        actor_kind, req_user_id, req_token_id = request_actor()
         if actor_user_id is None:
             actor_user_id = req_user_id
         if actor_token_id is None:

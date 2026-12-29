@@ -557,6 +557,8 @@
       "defaultSummaryPromptDesc": "Kopsavilkuma uzvedne lietotājiem, kuri nav iestatījuši savu.",
       "enableAttachmentsDesc": "Īpašnieki var pievienot ierakstiem failus, un visi, kam ir piekļuve ierakstam, var tos lejupielādēt. Pēc noklusējuma izslēgts. Kamēr šis iestatījums ir izslēgts, esošie faili tiek saglabāti, bet ir paslēpti un nav lejupielādējami. Īpašnieks joprojām var tos dzēst, izmantojot API.",
       "allowPublicAttachmentsDesc": "Īpašnieki var iekļaut ieraksta failus atsevišķās publiskajās saitēs. Kamēr šis iestatījums ir izslēgts, faili ir bloķēti arī esošajās saitēs. Kad iestatījums tiek ieslēgts atkal, atkal ir spēkā katrai saitei saglabātā izvēle.",
+      "enableTextHistoryDesc": "Glabāt transkripciju un kopsavilkumu agrākās versijas. Tās var skatīt un atjaunot visi, kas var rediģēt ierakstu. Pēc noklusējuma izslēgts. Kamēr šis iestatījums ir izslēgts, saglabātās versijas ir paslēptas un jaunas netiek pievienotas.",
+      "textHistoryLimitDesc": "Katras transkripcijas un katra kopsavilkuma glabājamo versiju skaits. Izmantojiet veselu skaitli, kas lielāks par nulli. Vecākās versijas tiek noņemtas, kad tiek pievienota jauna.",
       "maxAttachmentSizeDesc": "Katra jauna faila maksimālais lielums MB. Ievadiet veselu skaitli, kas lielāks par nulli.",
       "maxAttachmentsPerRecordingDesc": "Maksimālais failu skaits vienam ierakstam. Ievadiet veselu skaitli, kas lielāks par nulli. Jau pievienotie faili tiek saglabāti, kad limits tiek samazināts.",
       "allowedAttachmentExtensionsDesc": "Ar komatiem, atstarpēm vai semikoliem atdalīti paplašinājumi, ko īpašnieks drīkst pievienot, piemēram, doc, docx, txt. Tukšs atļauj jebkuru paplašinājumu. Fails tiek vērtēts pēc pēdējā paplašinājuma, nešķirojot lielos un mazos burtus. Jau pievienotie faili paliek, kad saraksts mainās.",
@@ -3605,6 +3607,24 @@
     "loadNew": "Ielādēt jauno tekstu",
     "saveAnyway": "Tomēr saglabāt",
     "autosavePaused": "Teksts tika mainīts citur, tāpēc automātiskā saglabāšana ir apturēta. Nospiediet Saglabāt, lai izvēlētos, kuru tekstu paturēt."
+  },
+  "textHistory": {
+    "transcriptTitle": "Transkripcijas vēsture",
+    "summaryTitle": "Kopsavilkuma vēsture",
+    "editedBy": "Rediģēja: {{name}}",
+    "restoredBy": "Atjaunoja: {{name}}",
+    "unsavedBy": "Nesaglabātas izmaiņas: {{name}}",
+    "generatedTranscript": "Transkribēts",
+    "generatedSummary": "Kopsavilkums izveidots",
+    "original": "Pirms vēstures ieslēgšanas",
+    "you": "jūs",
+    "somebody": "cita persona",
+    "current": "Pašreizējā",
+    "notSaved": "Nav saglabāts",
+    "restore": "Atjaunot šo versiju",
+    "restoredToast": "Versija ir atjaunota",
+    "empty": "Agrāku versiju vēl nav.",
+    "failed": "Vēsturi neizdevās ielādēt"
   },
   "time": {
     "dayAgo": "pirms 1 dienas",

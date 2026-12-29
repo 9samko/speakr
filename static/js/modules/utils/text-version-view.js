@@ -1,0 +1,46 @@
+/** How a version of a transcript or summary is named and shown. */
+
+/** Who wrote it: "you", a name, "API (token name)", "API", or somebody the viewer may not know by name. */
+export function writerName(actor, t) {
+    if (actor.kind === 'api_token' || actor.kind === 'sso_token') {
+        const detail = actor.token || (actor.is_you ? '' : actor.name);
+        return detail ? `API (${detail})` : 'API';
+    }
+    if (actor.is_you) return t('textHistory.you');
+    return actor.name || t('textHistory.somebody');
+}
+
+const WRITTEN = { edited: 'editedBy', autosaved: 'editedBy', restored: 'restoredBy', unsaved: 'unsavedBy' };
+
+export function versionTitle(version, field, t) {
+    if (version.origin === 'original') return t('textHistory.original');
+    if (version.origin === 'generated') {
+        return t(field === 'summary' ? 'textHistory.generatedSummary' : 'textHistory.generatedTranscript');
+    }
+    return t(`textHistory.${WRITTEN[version.origin] || 'editedBy'}`, { name: writerName(version.actor, t) });
+}
+
+export function versionIcon(version, field) {
+    if (version.origin === 'original') return 'fa-clock';
+    if (version.origin === 'generated') return field === 'summary' ? 'fa-wand-magic-sparkles' : 'fa-rotate';
+    if (version.origin === 'restored') return 'fa-clock-rotate-left';
+    if (version.origin === 'unsaved') return 'fa-pen-to-square';
+    return version.actor.kind === 'session' ? 'fa-pen' : 'fa-robot';
+}
+
+/** The segments of a stored transcript, or null for a text without speakers. */
+export function versionLines(content) {
+    if (!content) return null;
+    let segments;
+    try { segments = JSON.parse(content); } catch (e) { return null; }
+    if (!Array.isArray(segments)) return null;
+    const lines = [];
+    for (const segment of segments) {
+        const speaker = segment.speaker || '';
+        const last = lines[lines.length - 1];
+        // Consecutive segments of one speaker read as one paragraph
+        if (last && last.speaker === speaker) last.text += ` ${segment.sentence || ''}`;
+        else lines.push({ speaker, text: segment.sentence || '' });
+    }
+    return lines;
+}

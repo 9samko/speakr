@@ -15,6 +15,7 @@ import { useUI } from './modules/composables/ui.js';
 import { useUiTheme } from './modules/composables/ui-theme.js';
 import { useModals } from './modules/composables/modals.js';
 import { useAttachments } from './modules/composables/attachments.js';
+import { useTextVersions } from './modules/composables/text-versions.js';
 import { useSharing } from './modules/composables/sharing.js';
 import { resolveSearchScope } from './modules/utils/share-picker.js';
 import { useReprocess } from './modules/composables/reprocess.js';
@@ -3091,6 +3092,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             const uiComposable = useUI(state, utils, processedTranscription);
             const modalsComposable = useModals(state, utils);
             const attachmentsComposable = useAttachments(state, utils);
+            const textVersionsComposable = useTextVersions(state, utils);
             const sharingComposable = useSharing(state, utils);
             const transcriptionComposable = useTranscription(state, utils);
             const asrEditorComposable = useAsrEditor(state, utils, {
@@ -5663,6 +5665,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 ...notificationsComposable,
                 ...modalsComposable,
                 ...attachmentsComposable,
+                ...textVersionsComposable,
                 ...sharingComposable,
                 ...reprocessComposable,
                 ...transcriptionComposable,

@@ -22,6 +22,7 @@ from .pending_login_failure import PendingLoginFailure
 from .speaker_snippet import SpeakerSnippet
 from .recording import Recording, RecordingTombstone, TranscriptChunk
 from .attachment import RecordingAttachment
+from .text_version import RecordingTextVersion
 from .external_ref import RecordingExternalRef
 from .sharing import Share, InternalShare, SharedRecordingState
 from .organization import Group, GroupMembership, Tag, RecordingTag, Folder
@@ -74,6 +75,7 @@ __all__ = [
     # Recording models
     'Recording',
     'RecordingAttachment',
+    'RecordingTextVersion',
     'TranscriptChunk', 'RecordingTombstone', 'RecordingExternalRef',
     # Sharing models
     'Share',

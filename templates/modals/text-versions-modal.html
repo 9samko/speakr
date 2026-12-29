@@ -1,0 +1,54 @@
+<!-- History of a transcript or summary (composables/text-versions.js): the
+     list of versions, then the text of the chosen one. -->
+<div v-if="textHistory" @click.self="closeTextHistory" class="modal-overlay" data-text-history>
+    <div class="modal-panel modal-panel--bottom-sheet" :class="textHistory.version ? 'modal-panel--lg' : 'modal-panel--sm'"
+         role="dialog" aria-modal="true" aria-labelledby="textHistoryTitle" @keydown.esc="closeTextHistory">
+        <div class="modal-header">
+            <button v-if="textHistory.version" type="button" class="btn btn--icon" @click="backToTextHistory"
+                    :title="t('common.back')" :aria-label="t('common.back')"><i class="fas fa-arrow-left" aria-hidden="true"></i></button>
+            <i v-else class="fas fa-clock-rotate-left text-xl text-[var(--text-accent)]" aria-hidden="true"></i>
+            <h3 class="modal-title" id="textHistoryTitle"
+                v-text="textHistory.version ? textVersionTitle(textHistory.version)
+                    : (textHistory.field === 'summary' ? t('textHistory.summaryTitle') : t('textHistory.transcriptTitle'))"></h3>
+            <button type="button" @click="closeTextHistory" class="modal-close" :title="t('buttons.close')" :aria-label="t('buttons.close')"><i class="fas fa-times" aria-hidden="true"></i></button>
+        </div>
+        <div class="modal-body">
+            <div v-if="textHistory.version" data-text-version>
+                <p class="t-meta mb-3" v-text="formatDisplayDate(textHistory.version.created_at)"></p>
+                <div v-if="textVersionHtml" class="prose-flush" v-html="textVersionHtml"></div>
+                <template v-else-if="textVersionLines">
+                    <div v-for="(line, index) in textVersionLines" :key="index" class="mb-3" dir="auto">
+                        <div v-if="line.speaker" class="t-body-strong" v-text="line.speaker"></div>
+                        <div v-text="line.text"></div>
+                    </div>
+                </template>
+                <div v-else class="whitespace-pre-wrap" dir="auto" v-text="textHistory.content"></div>
+            </div>
+            <div v-else-if="!textHistory.versions" class="text-center py-4"><div class="spinner spinner--lg mx-auto"></div></div>
+            <p v-else-if="!textHistory.versions.length" class="t-meta text-center py-4" v-text="t('textHistory.empty')"></p>
+            <div v-else class="space-y-1">
+                <button v-for="version in textHistory.versions" :key="version.id" type="button" data-text-version-row
+                        @click="showTextVersion(version)" :disabled="textHistory.busy"
+                        class="w-full flex items-center gap-3 px-3 py-2 rounded-md text-left transition-colors"
+                        :class="version.current ? 'bg-[var(--bg-accent)]' : 'hover:bg-[var(--bg-tertiary)]'">
+                    <i class="fas fa-fw text-sm flex-shrink-0" aria-hidden="true"
+                       :class="[textVersionIcon(version), version.current ? 'text-[var(--text-accent)]' : 'text-[var(--text-muted)]']"></i>
+                    <div class="min-w-0 flex-1">
+                        <div class="t-body-strong" v-text="textVersionTitle(version)"></div>
+                        <div class="t-meta" v-text="formatDisplayDate(version.created_at)"></div>
+                    </div>
+                    <span v-if="version.current" class="pill-status pill-status--info" v-text="t('textHistory.current')"></span>
+                    <span v-else-if="version.origin === 'unsaved'" class="pill-status pill-status--warn" v-text="t('textHistory.notSaved')"></span>
+                    <i class="fas fa-chevron-right text-xs text-[var(--text-muted)]" aria-hidden="true"></i>
+                </button>
+            </div>
+        </div>
+        <div v-if="textHistory.version" class="modal-footer">
+            <button type="button" class="btn btn--ghost" @click="backToTextHistory" v-text="t('common.back')"></button>
+            <button v-if="!textHistory.version.current" type="button" class="btn btn--primary" data-text-version-restore
+                    :disabled="textHistory.busy" @click="restoreTextVersion">
+                <i class="fas fa-clock-rotate-left" aria-hidden="true"></i><span v-text="t('textHistory.restore')"></span>
+            </button>
+        </div>
+    </div>
+</div>

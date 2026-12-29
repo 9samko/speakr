@@ -557,6 +557,8 @@
       "defaultSummaryPromptDesc": "Invite de résumé pour les utilisateurs qui n'ont pas défini la leur.",
       "enableAttachmentsDesc": "Les propriétaires peuvent joindre des fichiers aux enregistrements, et toutes les personnes ayant accès à un enregistrement peuvent les télécharger. Désactivé par défaut. Tant que ce réglage est désactivé, les fichiers existants sont conservés, mais masqués et non téléchargeables. Un propriétaire peut toujours les supprimer par l’API.",
       "allowPublicAttachmentsDesc": "Les propriétaires peuvent inclure les fichiers d’un enregistrement dans des liens publics précis. Tant que ce réglage est désactivé, les fichiers sont aussi bloqués sur les liens existants. Le choix enregistré pour chaque lien s’applique de nouveau quand le réglage est réactivé.",
+      "enableTextHistoryDesc": "Conserver les versions antérieures des transcriptions et des résumés. Toutes les personnes qui peuvent modifier un enregistrement peuvent les consulter et les restaurer. Désactivé par défaut. Tant que ce réglage est désactivé, les versions conservées sont masquées et aucune nouvelle n'est ajoutée.",
+      "textHistoryLimitDesc": "Nombre de versions conservées de chaque transcription et de chaque résumé. Utilisez un nombre entier supérieur à zéro. Les versions les plus anciennes sont supprimées lorsqu'une nouvelle est ajoutée.",
       "maxAttachmentSizeDesc": "Taille maximale en Mo de chaque nouveau fichier. Saisissez un nombre entier supérieur à zéro.",
       "maxAttachmentsPerRecordingDesc": "Nombre maximal de fichiers par enregistrement. Saisissez un nombre entier supérieur à zéro. Les fichiers déjà joints sont conservés quand la limite est abaissée.",
       "allowedAttachmentExtensionsDesc": "Extensions, séparées par des virgules, des espaces ou des points-virgules, qu’un propriétaire peut joindre, par exemple doc, docx, txt. Vide autorise toutes les extensions. Un fichier est jugé sur son extension finale, sans tenir compte de la casse. Les fichiers déjà joints restent lorsque la liste change.",
@@ -3605,6 +3607,24 @@
     "loadNew": "Charger le nouveau texte",
     "saveAnyway": "Enregistrer quand même",
     "autosavePaused": "Le texte a été modifié ailleurs, l'enregistrement automatique est donc en pause. Appuyez sur Enregistrer pour choisir le texte à conserver."
+  },
+  "textHistory": {
+    "transcriptTitle": "Historique de la transcription",
+    "summaryTitle": "Historique du résumé",
+    "editedBy": "Modifié par {{name}}",
+    "restoredBy": "Restauré par {{name}}",
+    "unsavedBy": "Modifications non enregistrées de {{name}}",
+    "generatedTranscript": "Transcrit",
+    "generatedSummary": "Résumé généré",
+    "original": "Avant l'activation de l'historique",
+    "you": "vous",
+    "somebody": "une autre personne",
+    "current": "Actuel",
+    "notSaved": "Non enregistré",
+    "restore": "Restaurer cette version",
+    "restoredToast": "La version a été restaurée",
+    "empty": "Il n'y a pas encore de versions antérieures.",
+    "failed": "L'historique n'a pas pu être chargé"
   },
   "time": {
     "dayAgo": "Il y a 1 jour",

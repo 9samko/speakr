@@ -557,6 +557,8 @@
       "defaultSummaryPromptDesc": "Zusammenfassungs-Prompt für Benutzer, die keinen eigenen festgelegt haben.",
       "enableAttachmentsDesc": "Eigentümer können Dateien an Aufnahmen anhängen, und alle mit Zugriff auf eine Aufnahme können sie herunterladen. Standardmäßig ausgeschaltet. Solange diese Einstellung ausgeschaltet ist, bleiben vorhandene Dateien gespeichert, sind aber ausgeblendet und nicht herunterladbar. Eigentümer können sie weiterhin über die API löschen.",
       "allowPublicAttachmentsDesc": "Eigentümer können die Dateien einer Aufnahme in einzelne öffentliche Links einschließen. Solange diese Einstellung ausgeschaltet ist, sind Dateien auch bei bestehenden Links gesperrt. Nach dem erneuten Einschalten gilt wieder die für jeden Link gespeicherte Auswahl.",
+      "enableTextHistoryDesc": "Frühere Versionen von Transkripten und Zusammenfassungen aufbewahren. Alle, die eine Aufnahme bearbeiten dürfen, können sie ansehen und wiederherstellen. Standardmäßig ausgeschaltet. Solange diese Einstellung ausgeschaltet ist, sind aufbewahrte Versionen ausgeblendet und es kommen keine neuen hinzu.",
+      "textHistoryLimitDesc": "Anzahl der Versionen, die von jedem Transkript und jeder Zusammenfassung aufbewahrt werden. Verwenden Sie eine ganze Zahl größer als null. Die ältesten Versionen werden entfernt, wenn eine neue hinzukommt.",
       "maxAttachmentSizeDesc": "Maximale Größe in MB für jede neue Datei. Geben Sie eine ganze Zahl größer als null ein.",
       "maxAttachmentsPerRecordingDesc": "Maximale Anzahl von Dateien pro Aufnahme. Geben Sie eine ganze Zahl größer als null ein. Bereits angehängte Dateien bleiben erhalten, wenn die Grenze gesenkt wird.",
       "allowedAttachmentExtensionsDesc": "Endungen, die ein Eigentümer anhängen darf, getrennt durch Kommas, Leerzeichen oder Semikolons, zum Beispiel doc, docx, txt. Leer erlaubt jede Endung. Eine Datei gilt nach ihrer letzten Endung, ohne Groß- und Kleinschreibung. Bereits angehängte Dateien bleiben, wenn sich die Liste ändert.",
@@ -3605,6 +3607,24 @@
     "loadNew": "Neuen Text laden",
     "saveAnyway": "Trotzdem speichern",
     "autosavePaused": "Der Text wurde anderswo geändert, daher ist das automatische Speichern angehalten. Drücken Sie auf Speichern, um zu wählen, welcher Text bleibt."
+  },
+  "textHistory": {
+    "transcriptTitle": "Verlauf des Transkripts",
+    "summaryTitle": "Verlauf der Zusammenfassung",
+    "editedBy": "Bearbeitet von {{name}}",
+    "restoredBy": "Wiederhergestellt von {{name}}",
+    "unsavedBy": "Nicht gespeicherte Änderungen von {{name}}",
+    "generatedTranscript": "Transkribiert",
+    "generatedSummary": "Zusammenfassung erstellt",
+    "original": "Vor dem Einschalten des Verlaufs",
+    "you": "Ihnen",
+    "somebody": "einer anderen Person",
+    "current": "Aktuell",
+    "notSaved": "Nicht gespeichert",
+    "restore": "Diese Version wiederherstellen",
+    "restoredToast": "Die Version wurde wiederhergestellt",
+    "empty": "Es gibt noch keine früheren Versionen.",
+    "failed": "Der Verlauf konnte nicht geladen werden"
   },
   "time": {
     "dayAgo": "Vor 1 Tag",

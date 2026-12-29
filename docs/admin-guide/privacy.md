@@ -22,6 +22,7 @@ Earlier releases stored the characters of a transcript outside ASCII as `\uXXXX`
 | Transcript passages, their embeddings and the name of the main speaker of each passage when that speaker is named, when Ask Ambrose is enabled (`ENABLE_INQUIRE_MODE=true`) | `transcript_chunk` |
 | Speakers that a user named: name, email address and aliases when entered, voice embeddings, and short quotes of up to 200 characters. Nothing is stored here for an unnamed voice (see [Diarization labels](#diarization-labels)). | `speaker`, `speaker_voice_sample`, `speaker_snippet` |
 | Calendar events extracted from a transcript: title, description, location and attendees | `event` |
+| Earlier and current versions of the transcript and summary of a recording, when the history is turned on (`enable_text_history`, off by default): the text, the time and the ids of the account and token that stored it | `recording_text_version` |
 | Files attached to a recording by its owner, when attachments are turned on (`enable_attachments`, off by default): file name, size, time of upload and storage path | `recording_attachment` |
 | Job parameters (including hotwords and initial prompt) and error text of a job | `processing_job` |
 | Public links, with the address part of each link, and internal shares | `share`, `internal_share` |

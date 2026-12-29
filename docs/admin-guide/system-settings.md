@@ -51,6 +51,17 @@ While `enable_attachments` or `allow_public_attachments` is off, file downloads 
 
 When recordings are merged and the originals are deleted, the files of the originals are moved to the merged recording.
 
+## History of transcripts and summaries
+
+Speakr can keep earlier versions of the transcript and the summary of a recording, with who stored them and when. Everyone who can edit the recording can view and restore them (see [History](../user-guide/transcripts.md#history)). The history is off on a new installation. To turn it on, open **Admin → System Settings**, edit `enable_text_history` and save it as on, or set `ENABLE_TEXT_HISTORY=true` in `.env`. Both settings take effect without a restart.
+
+| Setting | Environment variable | Default | Effect |
+|---|---|---|---|
+| `enable_text_history` | `ENABLE_TEXT_HISTORY` | `false` | Every transcript and summary that is stored is kept as a version. The text from before the history was turned on is kept when it is first replaced. While this setting is off, versions are hidden and no new ones are added; versions that were kept are not deleted. |
+| `text_history_limit` | `TEXT_HISTORY_LIMIT` | `20` | Positive whole number of versions kept of each transcript and of each summary. The oldest are removed when a new version is added. |
+
+Versions are deleted with their recording. Each version is a complete text in the database, so a long transcript that is edited often takes up to `text_history_limit` times its size.
+
 ## ASR Timeout Settings
 
 The ASR timeout determines how long Speakr will wait for advanced transcription services to complete their work. The default 1,800 seconds (30 minutes) handles most recordings, but you might need to adjust based on your transcription service and typical file sizes.
@@ -431,6 +442,7 @@ The settings below can be set on this page or in `.env`. Until an admin saves a 
 | `live_text_as_transcript` | `LIVE_TEXT_AS_TRANSCRIPT` |
 | `enable_public_sharing` | `ENABLE_PUBLIC_SHARING` |
 | `enable_stream_options` | `ENABLE_STREAM_OPTIONS` |
+| `enable_text_history` | `ENABLE_TEXT_HISTORY` |
 | `enable_voice_identify` | `ENABLE_VOICE_IDENTIFY` |
 | `firefox_direct_pages` | `FIREFOX_DIRECT_PAGES` |
 | `fold_system_messages` | `FOLD_SYSTEM_MESSAGES` |
@@ -472,6 +484,7 @@ The settings below can be set on this page or in `.env`. Until an admin saves a 
 | `sso_api_subject_claim` | `SSO_API_SUBJECT_CLAIM` |
 | `sso_api_tokens_enabled` | `SSO_API_TOKENS_ENABLED` |
 | `text_model_cache_breakpoints` | `TEXT_MODEL_CACHE_BREAKPOINTS` |
+| `text_history_limit` | `TEXT_HISTORY_LIMIT` |
 | `transcript_corrections` | `TRANSCRIPT_CORRECTIONS` |
 | `user_search_scope` | `USER_SEARCH_SCOPE` |
 | `users_can_delete` | `USERS_CAN_DELETE` |

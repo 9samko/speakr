@@ -158,6 +158,8 @@ def _before_flush(session, flush_context, instances):
     for obj in session.dirty:
         if isinstance(obj, Recording) and session.is_modified(obj, include_collections=False):
             _reconcile_translation(session, obj)
+            from src.services.text_history import record_changes
+            record_changes(session, obj)
             fields = _changed_fields(session, obj)
             if fields:
                 obj.updated_at = now

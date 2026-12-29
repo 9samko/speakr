@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { reloadRecording, saveError, saveOrAsk } from './text-conflict.js';
+import { keepUnsaved, reloadRecording, saveError, saveOrAsk } from './text-conflict.js';
 import { saveRecordingMetadata } from './metadata-save.js';
 
 const t = (key) => key;
@@ -92,5 +92,27 @@ describe('saveRecordingMetadata', () => {
     it('sends the version with a summary, also that of an empty one', async () => {
         expect(await sent(['summary'], 'Failed', { summaryVersion: '' }))
             .toEqual({ id: 7, summary: 'Old summary', summary_version: '' });
+    });
+});
+
+describe('keepUnsaved', () => {
+    const posts = [];
+    const answer = (ok) => {
+        posts.length = 0;
+        globalThis.document = { querySelector: () => null };
+        globalThis.fetch = async (url, options) => { posts.push([url, JSON.parse(options.body)]); return { ok, json: async () => ({ error: 'No' }) }; };
+    };
+
+    it('keeps edits in the history of the recording, when it has one', async () => {
+        answer(true);
+        await keepUnsaved({ id: 7 }, 'summary', 'Mine');
+        expect(posts).toEqual([]);
+        await keepUnsaved({ id: 7, text_history: true }, 'summary', 'Mine');
+        expect(posts).toEqual([['/api/recordings/7/text_versions/summary', { content: 'Mine' }]]);
+    });
+
+    it('rejects when they were not kept, so that they stay in the editor', async () => {
+        answer(false);
+        await expect(keepUnsaved({ id: 7, text_history: true }, 'summary', 'Mine')).rejects.toThrow('No');
     });
 });

@@ -11,7 +11,7 @@ import { realSpeakers } from '../utils/speaker-labels.js';
 import { audioAddress, holdPlayback, isAddressOf, replacedRevision, resumePlayback, revisionAfter } from '../utils/reload-players.js';
 import { loadEasyMDE } from '../utils/easymde-loader.js';
 import { saveRecordingMetadata } from '../utils/metadata-save.js';
-import { reloadRecording, saveOrAsk } from '../utils/text-conflict.js';
+import { keepUnsaved, reloadRecording, saveOrAsk } from '../utils/text-conflict.js';
 
 /**
  * Decide whether the sidebar should start collapsed.
@@ -581,7 +581,7 @@ export function useUI(state, utils, processedTranscription) {
     const storeSummaryNow = async (ask) => {
         const recording = selectedRecording.value;
         const { outcome, data } = await saveOrAsk(
-            (version) => saveRecordingMetadata(recording, ['summary'], t('messages.saveMetadataFailed'), { summaryVersion: version }),
+            (version) => saveRecordingMetadata(recording, ['summary'], t('messages.saveMetadataFailed'), { summaryVersion: version, autosave: !ask }),
             summaryVersion, { t, ask });
         if (outcome === 'saved' && data.recording) {
             summaryVersion = data.recording.summary_version;
@@ -634,6 +634,7 @@ export function useUI(state, utils, processedTranscription) {
             const outcome = await storeSummary(true);
             // The edits stay in the editor until they are saved or given up.
             if (outcome === 'keep') return;
+            if (outcome === 'load') await keepUnsaved(selectedRecording.value, 'summary', selectedRecording.value.summary, t('messages.saveMetadataFailed'));
             closeSummaryEditor();
             if (outcome === 'load') await reloadRecording(state, recordingId);
         } catch (error) {

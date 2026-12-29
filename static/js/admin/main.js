@@ -1697,6 +1697,8 @@ window.AsrModels = AsrModels;
                             'max_attachments_per_recording',
                             'allowed_attachment_extensions',
                             'allow_public_attachments',
+                            'enable_text_history',
+                            'text_history_limit',
                             'default_storage_quota_mb',
                             'asr_timeout_seconds',
                             'asr_async_jobs',
@@ -2029,7 +2031,7 @@ window.AsrModels = AsrModels;
                             }
                             finalValue = num.toString();
                         }
-                    } else if (['max_attachment_size_mb', 'max_attachments_per_recording'].includes(editingSetting.value.key)) {
+                    } else if (['max_attachment_size_mb', 'max_attachments_per_recording', 'text_history_limit'].includes(editingSetting.value.key)) {
                         const mb = Number(settingNewValue.value);
                         if (!Number.isSafeInteger(mb) || mb < 1) {
                             settingError.value = t('server.apiError.positive_integer_required');
@@ -2188,6 +2190,8 @@ window.AsrModels = AsrModels;
                         'max_attachments_per_recording': 'adminDashboard.settings.maxAttachmentsPerRecordingDesc',
                         'allowed_attachment_extensions': 'adminDashboard.settings.allowedAttachmentExtensionsDesc',
                         'allow_public_attachments': 'adminDashboard.settings.allowPublicAttachmentsDesc',
+                        'enable_text_history': 'adminDashboard.settings.enableTextHistoryDesc',
+                        'text_history_limit': 'adminDashboard.settings.textHistoryLimitDesc',
                         'max_audio_only_video_size_mb': 'adminDashboard.settings.maxAudioOnlyVideoSizeDesc',
                         'asr_timeout_seconds': 'adminDashboard.settings.asrTimeoutDesc',
                         'job_failed_retention_hours': 'adminDashboard.settings.jobFailedRetentionHoursDesc',

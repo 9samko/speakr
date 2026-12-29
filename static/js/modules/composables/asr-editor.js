@@ -13,7 +13,7 @@ import { createAsrModel } from '../asr-editor/model.js';
 import { createDraftStore, hashText } from '../asr-editor/draft.js';
 import { saveTranscriptWithSpeakers, withAcceptedMatches } from '../utils/speaker-save.js';
 import { confirmDialog } from '../utils/dialogs.js';
-import { reloadRecording, saveOrAsk } from '../utils/text-conflict.js';
+import { keepUnsaved, reloadRecording, saveOrAsk } from '../utils/text-conflict.js';
 import { createSummaryFollowUp } from '../utils/summary-follow-up.js';
 import { formatExact } from '../asr-editor/helpers.js';
 import { sendTrim, waitForTrim } from '../utils/recording-trim.js';
@@ -381,8 +381,12 @@ export function useAsrEditor(state, utils, { saveTranscriptionContent }) {
                     speakerMap: withMatches ? withMatches.speakerMap : {},
                     regenerateSummary: regenerate,
                     version,
+                    autosave: auto,
                 }, { fallbackMessage: t('errors.updateTranscriptFailed') }), session.version, { t, ask: !auto });
-                if (outcome === 'load') return await loadNewVersion(session);
+                if (outcome === 'load') {
+                    await keepUnsaved(selectedRecording.value, 'transcript', JSON.stringify(stored), t('errors.updateTranscriptFailed'));
+                    return await loadNewVersion(session);
+                }
                 if (outcome !== 'saved') return pauseAutosave(session, auto);
                 summaryQueued = regenerate && !!data.summary_queued;
                 // Saved either way; on a processing recording the summary waits.

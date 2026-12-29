@@ -1119,6 +1119,7 @@ from src.api.tokens import tokens_bp, init_tokens_helpers
 from src.api.shares import shares_bp, init_shares_helpers
 from src.api.recordings import recordings_bp, init_recordings_helpers
 from src.api.attachments import attachments_bp
+from src.api.text_versions import text_versions_bp
 from src.api.tags import tags_bp, init_tags_helpers
 from src.api.folders import folders_bp, init_folders_helpers
 from src.api.groups import groups_bp, init_groups_helpers
@@ -1186,6 +1187,7 @@ app.register_blueprint(tokens_bp)
 app.register_blueprint(shares_bp)
 app.register_blueprint(recordings_bp)
 app.register_blueprint(attachments_bp)
+app.register_blueprint(text_versions_bp)
 app.register_blueprint(tags_bp)
 app.register_blueprint(folders_bp)
 app.register_blueprint(groups_bp)

@@ -557,6 +557,8 @@
       "defaultSummaryPromptDesc": "Prompt de resumo para usuários que não definiram o próprio.",
       "enableAttachmentsDesc": "Os proprietários podem anexar arquivos às gravações, e todas as pessoas com acesso a uma gravação podem baixá-los. Desativado por padrão. Enquanto esta configuração está desativada, os arquivos existentes são mantidos, mas ficam ocultos e não podem ser baixados. O proprietário ainda pode excluí-los pela API.",
       "allowPublicAttachmentsDesc": "Os proprietários podem incluir os arquivos de uma gravação em links públicos específicos. Enquanto esta configuração está desativada, os arquivos também ficam bloqueados nos links existentes. A escolha salva em cada link volta a valer quando a configuração é reativada.",
+      "enableTextHistoryDesc": "Manter versões anteriores das transcrições e dos resumos. Todas as pessoas que podem editar uma gravação podem vê-las e restaurá-las. Desativado por padrão. Enquanto esta configuração estiver desativada, as versões mantidas ficam ocultas e nenhuma nova é adicionada.",
+      "textHistoryLimitDesc": "Número de versões mantidas de cada transcrição e de cada resumo. Use um número inteiro maior que zero. As versões mais antigas são removidas quando uma nova é adicionada.",
       "maxAttachmentSizeDesc": "Tamanho máximo em MB de cada novo arquivo. Use um número inteiro maior que zero.",
       "maxAttachmentsPerRecordingDesc": "Número máximo de arquivos em uma gravação. Use um número inteiro maior que zero. Os arquivos já anexados são mantidos quando o limite é reduzido.",
       "allowedAttachmentExtensionsDesc": "Extensões, separadas por vírgulas, espaços ou ponto e vírgula, que um proprietário pode anexar, como doc, docx, txt. Vazio permite qualquer extensão. O arquivo é avaliado pela extensão final, sem diferenciar maiúsculas. Arquivos já anexados permanecem quando a lista muda.",
@@ -3605,6 +3607,24 @@
     "loadNew": "Carregar o texto novo",
     "saveAnyway": "Salvar mesmo assim",
     "autosavePaused": "O texto foi alterado em outro lugar, por isso o salvamento automático está pausado. Pressione Salvar para escolher qual texto manter."
+  },
+  "textHistory": {
+    "transcriptTitle": "Histórico da transcrição",
+    "summaryTitle": "Histórico do resumo",
+    "editedBy": "Editado por {{name}}",
+    "restoredBy": "Restaurado por {{name}}",
+    "unsavedBy": "Alterações não salvas de {{name}}",
+    "generatedTranscript": "Transcrito",
+    "generatedSummary": "Resumo gerado",
+    "original": "Antes de o histórico ser ativado",
+    "you": "você",
+    "somebody": "outra pessoa",
+    "current": "Atual",
+    "notSaved": "Não salvo",
+    "restore": "Restaurar esta versão",
+    "restoredToast": "A versão foi restaurada",
+    "empty": "Ainda não há versões anteriores.",
+    "failed": "Não foi possível carregar o histórico"
   },
   "time": {
     "dayAgo": "1 dia atrás",

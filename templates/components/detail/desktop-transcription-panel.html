@@ -102,6 +102,10 @@
                     :title="viewingTranslation ? t('tooltips.editTranslation') : t('tooltips.editTranscript')">
                 <i class="fas fa-pen"></i>
             </button>
+            <button v-if="canOpenTextHistory && !viewingTranslation" class="btn btn--icon" data-history="transcript"
+                    @click="openTextHistory('transcript')" :title="t('textHistory.transcriptTitle')" :aria-label="t('textHistory.transcriptTitle')">
+                <i class="fas fa-clock-rotate-left" aria-hidden="true"></i>
+            </button>
         </div>
     </div>
 

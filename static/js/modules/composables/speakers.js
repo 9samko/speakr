@@ -5,7 +5,7 @@
 
 import { saveTranscriptWithSpeakers } from '../utils/speaker-save.js';
 import { realSpeakers } from '../utils/speaker-labels.js';
-import { reloadRecording, saveOrAsk } from '../utils/text-conflict.js';
+import { keepUnsaved, reloadRecording, saveOrAsk } from '../utils/text-conflict.js';
 import { createSummaryFollowUp } from '../utils/summary-follow-up.js';
 import { isTranscriptNotReadyStatus } from '../utils/recording-status.js';
 
@@ -248,6 +248,7 @@ export function useSpeakers(state, utils, processedTranscription) {
             }, { fallbackMessage: t('errors.updateTranscriptFailed') }), originalTranscriptionVersion, { t });
             if (outcome === 'keep') return;
             if (outcome === 'load') {
+                await keepUnsaved(selectedRecording.value, 'transcript', JSON.stringify(editedTranscriptData.value), t('errors.updateTranscriptFailed'));
                 closeSpeakerModal();
                 await reloadRecording(state, recordingId);
                 return;

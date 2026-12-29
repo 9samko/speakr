@@ -42,6 +42,7 @@ def test_rendered_field_sanitizes_server_html():
 SANITIZED_SINKS = {
     'summaryHtml': 'renderedField: window.sanitizeHtml / window.renderMarkdownSafe',
     'notesHtml': 'renderedField: window.sanitizeHtml / window.renderMarkdownSafe',
+    'textVersionHtml': 'text-versions.js: window.renderMarkdownSafe',
     'customBannerHtml': 'window.renderMarkdownSafe',
     'uploadDisclaimerHtml': 'window.renderMarkdownSafe',
     'recordingDisclaimerHtml': 'window.renderMarkdownSafe',

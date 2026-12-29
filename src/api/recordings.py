@@ -151,6 +151,13 @@ def init_recordings_helpers(**kwargs):
                            flask_config=kwargs.get('flask_config'))
 
 
+def _note_autosave(data):
+    """The history folds the autosaves of one user into one version."""
+    if data.get('autosave') is True:
+        from src.services.text_history import set_origin
+        set_origin('autosaved')
+
+
 def _web_recording(recording, context=None, batch=None, duplicate_info_map=None):
     """An authorized detail or edit response can replace the open recording.
 
@@ -175,6 +182,8 @@ def _web_recording(recording, context=None, batch=None, duplicate_info_map=None)
     from src.services.text_edit_conflicts import text_version
     data['transcription_version'] = text_version(recording.transcription)
     data['summary_version'] = text_version(recording.summary)
+    if system_settings.get('enable_text_history'):
+        data['text_history'] = True
     if system_settings.get('enable_attachments'):
         data['attachments'] = [item.to_dict() for item in recording.attachments]
     return data
@@ -827,6 +836,7 @@ def update_transcript(recording_id):
         changed = changed_response(recording.transcription, data.get('transcription_version'), 'transcript_changed')
         if changed:
             return changed
+        _note_autosave(data)
         if _overlong_speaker_name(transcript_data, speaker_map, recording):
             return jsonify(api_error('speaker_name_too_long', max=MAX_SPEAKER_NAME_LENGTH)), 400
 
@@ -1845,6 +1855,8 @@ def save_metadata():
             if changed:
                 return changed
 
+        _note_autosave(data)
+
         # Handle notes separately - no edit permission required (user-specific)
         if 'notes' in data:
             if is_owner(recording, current_user):
@@ -1991,6 +2003,7 @@ def update_transcription(recording_id):
                                        new_text=data['transcription'])
             if changed:
                 return changed
+        _note_autosave(data)
         recording, error = apply_transcription_update(
             recording_id,
             new_transcription=data.get('transcription'),

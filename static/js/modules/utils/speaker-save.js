@@ -26,7 +26,7 @@ export function namedSpeakers(speakerMap) {
  * `version` is the transcription_version the edit was made on; the server
  * refuses the save when the stored transcript is another one.
  */
-export async function saveTranscriptWithSpeakers(recordingId, { transcriptData, speakerMap, regenerateSummary = false, version }, { fallbackMessage = 'Failed to update transcript', fetchImpl } = {}) {
+export async function saveTranscriptWithSpeakers(recordingId, { transcriptData, speakerMap, regenerateSummary = false, version, autosave = false }, { fallbackMessage = 'Failed to update transcript', fetchImpl } = {}) {
     const doFetch = fetchImpl || fetch;
     const csrfToken = typeof document !== 'undefined'
         ? document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') : undefined;
@@ -37,6 +37,7 @@ export async function saveTranscriptWithSpeakers(recordingId, { transcriptData, 
             transcript_data: transcriptData,
             speaker_map: namedSpeakers(speakerMap),
             regenerate_summary: !!regenerateSummary,
+            ...(autosave ? { autosave: true } : {}),
             ...(version != null ? { transcription_version: version } : {}),
         }),
     });

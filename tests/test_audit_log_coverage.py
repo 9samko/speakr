@@ -53,6 +53,8 @@ AUDITED = {
     'attachments.download_attachment': DOWNLOADED,
     'attachments.upload_attachment': EDITED,
     'attachments.delete_attachment': EDITED,
+    'text_versions.get_text_version': VIEWED,
+    'text_versions.restore_text_version': EDITED,
     'events.download_all_events_ics': DOWNLOADED,
     'recordings.update_speakers': EDITED,
     'recordings.update_transcript': EDITED,
@@ -131,6 +133,8 @@ NOT_AUDITED = {
     'recordings.trim_recording_status': 'status of a trim, no content',
     'recordings.process_recording_chunks_endpoint': 'rebuilds the search index',
     'speakers.get_speaker_suggestions': 'names of saved speakers for the dialog',
+    'text_versions.list_text_versions': 'times and writers of the versions, no content',
+    'text_versions.keep_unsaved_text': 'edits kept beside the recording, which stays as it is',
     # Later phase: questions to a model about a recording
     'recordings.auto_identify_speakers': 'phase 2, with chat: a suggestion from the model, nothing is stored',
     'api_v1.identify_speakers': 'phase 2, with chat: a suggestion from the model, nothing is stored',

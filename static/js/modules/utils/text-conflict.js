@@ -53,6 +53,22 @@ export async function saveOrAsk(save, version, { t, ask = true }) {
     }
 }
 
+/**
+ * Keep edits that are given up for a newer text in the history of the
+ * recording, when it has one. Rejects when they could not be kept, so that
+ * the caller leaves them in the editor. field: 'transcript' or 'summary'.
+ */
+export async function keepUnsaved(recording, field, content, fallbackMessage) {
+    if (!recording || !recording.text_history || !content) return;
+    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
+    const response = await fetch(`/api/recordings/${recording.id}/text_versions/${field}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrfToken },
+        body: JSON.stringify({ content }),
+    });
+    if (!response.ok) throw saveError(await response.json(), fallbackMessage);
+}
+
 /** Load the stored recording again and show it on the page. Resolves to it, or null. */
 export async function reloadRecording({ recordings, selectedRecording }, recordingId) {
     const response = await fetch(`/api/recordings/${recordingId}`);
