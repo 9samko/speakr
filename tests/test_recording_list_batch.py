@@ -313,6 +313,7 @@ def _legacy_detail(viewer_id, recording_id):
     from src.app import get_user_recording_status
     from src.services import recording_access
     from src.services.recording_state import get_user_archived
+    from src.services.text_edit_conflicts import text_version
 
     with app.app_context():
         current_user = db.session.get(User, viewer_id)
@@ -322,6 +323,8 @@ def _legacy_detail(viewer_id, recording_id):
         rec_dict['is_inbox'] = user_inbox
         rec_dict['is_highlighted'] = user_highlighted
         rec_dict['is_archived'] = get_user_archived(recording, current_user)
+        rec_dict['transcription_version'] = text_version(recording.transcription)
+        rec_dict['summary_version'] = text_version(recording.summary)
         rec_dict['is_owner'] = recording_access.is_owner(recording, current_user)
         if system_settings.get('enable_attachments'):
             rec_dict['attachments'] = [item.to_dict() for item in recording.attachments]

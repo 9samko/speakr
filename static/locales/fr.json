@@ -3598,6 +3598,14 @@
     "searchTags": "Rechercher des étiquettes…",
     "removeTagNamed": "Retirer l'étiquette {{name}}"
   },
+  "textConflict": {
+    "title": "Le texte a changé",
+    "saveAnywayWarning": "« Enregistrer quand même » remplace le texte plus récent par le vôtre.",
+    "keepEditing": "Continuer la modification",
+    "loadNew": "Charger le nouveau texte",
+    "saveAnyway": "Enregistrer quand même",
+    "autosavePaused": "Le texte a été modifié ailleurs, l'enregistrement automatique est donc en pause. Appuyez sur Enregistrer pour choisir le texte à conserver."
+  },
   "time": {
     "dayAgo": "Il y a 1 jour",
     "daysAgo": "Il y a {{count}} jours",
@@ -4489,6 +4497,8 @@
       "share_permissions_required": "Envoyez can_edit, can_reshare ou les deux",
       "share_update_denied": "Seule la personne qui a partagé cet enregistrement peut modifier ces autorisations",
       "share_source_locked": "Ce partage provient d'une étiquette ou d'un dossier de groupe, et ses autorisations suivent ce groupe",
+      "summary_changed": "Le résumé a changé depuis que vous l'avez ouvert ici, par exemple parce qu'il a été généré à nouveau. Vos modifications ne sont pas encore enregistrées.",
+      "transcript_changed": "La transcription a changé depuis que vous l'avez ouverte ici, par exemple parce que l'enregistrement a été transcrit à nouveau. Vos modifications ne sont pas encore enregistrées.",
       "transcript_not_ready_for_edit": "La transcription ne peut pas être modifiée avant la fin de la transcription de cet enregistrement.",
       "translation_no_transcription": "Aucune transcription à traduire.",
       "translation_blocked_transcription_failed": "La transcription a échoué ; il n'y a donc rien à traduire. Retraitez d'abord l'enregistrement.",

@@ -3598,6 +3598,14 @@
     "searchTags": "搜索标签…",
     "removeTagNamed": "移除标签 {{name}}"
   },
+  "textConflict": {
+    "title": "文本已更改",
+    "saveAnywayWarning": "“仍然保存”会用您的文本替换较新的文本。",
+    "keepEditing": "继续编辑",
+    "loadNew": "加载新文本",
+    "saveAnyway": "仍然保存",
+    "autosavePaused": "文本已在其他地方更改，因此自动保存已暂停。请点击“保存”以选择保留哪个文本。"
+  },
   "time": {
     "dayAgo": "1 天前",
     "daysAgo": "{{count}} 天前",
@@ -4489,6 +4497,8 @@
       "share_permissions_required": "请发送 can_edit、can_reshare 或两者",
       "share_update_denied": "只有分享此录音的人才能更改这些权限",
       "share_source_locked": "此共享来自群组标签或文件夹，其权限由该群组决定",
+      "summary_changed": "自您在此处打开以来，摘要已更改，例如它已重新生成。您的更改尚未保存。",
+      "transcript_changed": "自您在此处打开以来，转录文本已更改，例如该录音已重新转录。您的更改尚未保存。",
       "transcript_not_ready_for_edit": "此录音的转录完成之前，无法编辑转录文本。",
       "translation_no_transcription": "没有可翻译的转录文本。",
       "translation_blocked_transcription_failed": "转录失败，没有可翻译的内容。请先重新处理该录音。",

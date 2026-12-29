@@ -7,6 +7,7 @@
 
 // Guarded: the module can run before i18n.js has loaded.
 import { isTranscriptNotReadyStatus } from '../utils/recording-status.js';
+import { reloadRecording, saveError, saveOrAsk } from '../utils/text-conflict.js';
 
 const t = (key, params) => (window.i18n ? window.i18n.t(key, params) : key);
 
@@ -19,6 +20,9 @@ export function useTranscription(state, utils) {
     } = state;
 
     const { showToast, setGlobalError } = utils;
+
+    // The transcription_version the text editor was opened on.
+    let textEditorVersion;
 
     // =========================================
     // Text Editor Modal
@@ -56,6 +60,7 @@ export function useTranscription(state, utils) {
         if (!selectedRecording.value) return;
         const source = displayedTranscription();
         editingTranscriptionContent.value = source || '';
+        textEditorVersion = selectedRecording.value.transcription_version;
         showTextEditorModal.value = true;
     };
 
@@ -67,7 +72,10 @@ export function useTranscription(state, utils) {
     const saveTranscription = async () => {
         if (!selectedRecording.value) return;
         // A failed save keeps the editor open, so the text is not lost.
-        if (await saveTranscriptionContent(editingTranscriptionContent.value)) closeTextEditorModal();
+        const recordingId = selectedRecording.value.id;
+        const outcome = await saveTranscriptionContent(editingTranscriptionContent.value, textEditorVersion);
+        if (outcome) closeTextEditorModal();
+        if (outcome === 'load') await reloadRecording(state, recordingId);
     };
 
     // =========================================
@@ -75,15 +83,18 @@ export function useTranscription(state, utils) {
     // =========================================
 
     // Resolves to true when the transcript was saved, false when it was not
-    // (the error is shown here).
-    const saveTranscriptionContent = async (content) => {
+    // (the error is shown here). version is the transcription_version the edit
+    // was made on. When a newer transcript is stored the user is asked
+    // (saveOrAsk): 'load' means they want that one instead of their edits. An
+    // autosave does not ask (ask: false); it resolves to 'paused'.
+    const saveTranscriptionContent = async (content, version, { ask = true } = {}) => {
         if (!selectedRecording.value) return false;
 
-        try {
+        const save = async (base) => {
             const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
             const payload = viewingTranslation.value
                 ? { transcription_translation: content }
-                : { transcription: content };
+                : { transcription: content, ...(base != null ? { transcription_version: base } : {}) };
             const response = await fetch(`/recording/${selectedRecording.value.id}/update_transcription`, {
                 method: 'POST',
                 headers: {
@@ -93,8 +104,15 @@ export function useTranscription(state, utils) {
                 body: JSON.stringify(payload)
             });
 
-            const data = await response.json();
-            if (!response.ok) throw new Error(data.error || t('errors.updateTranscriptionFailed'));
+            const reply = await response.json();
+            if (!response.ok) throw saveError(reply, t('errors.updateTranscriptionFailed'));
+            return reply;
+        };
+
+        try {
+            const { outcome, data } = await saveOrAsk(save, version, { t, ask });
+            if (outcome === 'load') return 'load';
+            if (outcome !== 'saved') return ask ? false : 'paused';
 
             // Update recording
             if (viewingTranslation.value) {
@@ -105,9 +123,11 @@ export function useTranscription(state, utils) {
                 }
             } else {
                 selectedRecording.value.transcription = content;
+                selectedRecording.value.transcription_version = data.recording?.transcription_version;
                 const index = recordings.value.findIndex(r => r.id === selectedRecording.value.id);
                 if (index !== -1) {
                     recordings.value[index].transcription = content;
+                    recordings.value[index].transcription_version = data.recording?.transcription_version;
                 }
             }
 

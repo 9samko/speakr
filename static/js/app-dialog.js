@@ -4,12 +4,14 @@
  * Vue app and the standalone pages (account, admin, group management, share,
  * inquire) use the same one: it sets
  *
- *   window.confirmDialog({ title?, message, warning?, confirmLabel?, cancelLabel?, danger?, alternateLabel? })
+ *   window.confirmDialog({ title?, message, warning?, confirmLabel?, cancelLabel?, danger?, alternateLabel?, focusCancel? })
  *       -> Promise<boolean>         true when confirmed
  *       A warning is a second paragraph in the danger color, for what
  *       the action takes with it (the recording of a failed upload).
  *       With alternateLabel, a second answer is offered on a button between
  *       Cancel and the confirming one, and the promise is 'alternate' for it.
+ *       With focusCancel the dialog opens on Cancel, so that Enter keeps
+ *       everything as it is.
  *   window.alertDialog({ title?, message, confirmLabel?, content?, size? })
  *       -> Promise<void>            resolved when closed
  *   window.promptDialog({ title?, message, value?, placeholder?, confirmLabel?, cancelLabel? })
@@ -70,6 +72,8 @@
             alternateLabel: type === 'confirm' ? text(given.alternateLabel) : '',
             warning: type === 'confirm' ? text(given.warning) : '',
             danger: type === 'confirm' && !!given.danger,
+            // The question opens on Cancel, so that Enter does not choose the riskier answer
+            focusCancel: type === 'confirm' && !!given.focusCancel,
             value: type === 'prompt' ? text(given.value) : '',
             placeholder: type === 'prompt' ? text(given.placeholder) : '',
             content: type === 'alert' && given.content && typeof given.content === 'object' ? given.content : null,
@@ -194,6 +198,7 @@
         const before = document.activeElement;
         let done = false;
 
+        const first = input || (spec.focusCancel && cancel) || confirm;
         const controls = () => Array.from(panel.querySelectorAll(FOCUSABLE)).filter((node) => node.getClientRects().length);
 
         const close = (confirmed) => {
@@ -225,7 +230,8 @@
                 close(false);
             } else if (intent === 'confirm') {
                 event.preventDefault();
-                close(true);
+                if (first === cancel) first.focus();
+                else close(true);
             } else if (intent === 'tab') {
                 event.preventDefault();
                 const list = controls();
@@ -237,7 +243,7 @@
         function onFocusIn(event) {
             if (!panel.contains(event.target)) {
                 event.stopPropagation();
-                (input || confirm).focus();
+                first.focus();
             }
         }
 
@@ -257,7 +263,7 @@
             input.focus();
             input.select();
         } else {
-            confirm.focus();
+            first.focus();
         }
     }
 

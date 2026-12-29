@@ -5,6 +5,7 @@
 
 import { saveTranscriptWithSpeakers } from '../utils/speaker-save.js';
 import { realSpeakers } from '../utils/speaker-labels.js';
+import { reloadRecording, saveOrAsk } from '../utils/text-conflict.js';
 import { createSummaryFollowUp } from '../utils/summary-follow-up.js';
 import { isTranscriptNotReadyStatus } from '../utils/recording-status.js';
 
@@ -40,6 +41,8 @@ export function useSpeakers(state, utils, processedTranscription) {
     // detail view. On a real save the staged flag is cleared first so no
     // revert happens.
     let originalTranscriptionSnapshot = null;
+    // The transcription_version of that snapshot, sent with the staged edits.
+    let originalTranscriptionVersion;
 
     // Number of speaker colors available in CSS (must match styles.css and app.modular.js)
     const SPEAKER_COLOR_COUNT = 16;
@@ -88,6 +91,7 @@ export function useSpeakers(state, utils, processedTranscription) {
         // Snapshot the committed transcription and clear any stale staged
         // edits so this modal session starts from a clean, saved state.
         originalTranscriptionSnapshot = selectedRecording.value.transcription || null;
+        originalTranscriptionVersion = selectedRecording.value.transcription_version;
         editedTranscriptData.value = null;
 
         // Get the same speaker order used in processedTranscription
@@ -208,7 +212,8 @@ export function useSpeakers(state, utils, processedTranscription) {
             const data = await saveTranscriptWithSpeakers(selectedRecording.value.id, {
                 transcriptData: transcriptData,
                 speakerMap: speakerMap.value,
-                regenerateSummary: false // Don't regenerate on immediate saves
+                regenerateSummary: false, // Don't regenerate on immediate saves
+                version: originalTranscriptionVersion
             }, { fallbackMessage: t('errors.updateTranscriptFailed') });
 
             // Update recordings list and selected recording without closing modal
@@ -217,6 +222,7 @@ export function useSpeakers(state, utils, processedTranscription) {
                 recordings.value[index] = data.recording;
             }
             selectedRecording.value = data.recording;
+            originalTranscriptionVersion = data.recording.transcription_version;
             editedTranscriptData.value = null;
 
             showToast(t('help.saved'), 'fa-check-circle', 2000, 'success');
@@ -233,11 +239,19 @@ export function useSpeakers(state, utils, processedTranscription) {
 
         try {
             // Save both speaker names and transcript edits
-            const data = await saveTranscriptWithSpeakers(selectedRecording.value.id, {
+            const recordingId = selectedRecording.value.id;
+            const { outcome, data } = await saveOrAsk((version) => saveTranscriptWithSpeakers(recordingId, {
                 transcriptData: editedTranscriptData.value,
                 speakerMap: speakerMap.value,
-                regenerateSummary: regenerateSummaryAfterSpeakerUpdate.value
-            }, { fallbackMessage: t('errors.updateTranscriptFailed') });
+                regenerateSummary: regenerateSummaryAfterSpeakerUpdate.value,
+                version
+            }, { fallbackMessage: t('errors.updateTranscriptFailed') }), originalTranscriptionVersion, { t });
+            if (outcome === 'keep') return;
+            if (outcome === 'load') {
+                closeSpeakerModal();
+                await reloadRecording(state, recordingId);
+                return;
+            }
 
             // The edits are now persisted on the server — clear the staged
             // flag BEFORE closing so closeSpeakerModal doesn't mistake this

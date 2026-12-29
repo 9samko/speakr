@@ -11,6 +11,7 @@ import { realSpeakers } from '../utils/speaker-labels.js';
 import { audioAddress, holdPlayback, isAddressOf, replacedRevision, resumePlayback, revisionAfter } from '../utils/reload-players.js';
 import { loadEasyMDE } from '../utils/easymde-loader.js';
 import { saveRecordingMetadata } from '../utils/metadata-save.js';
+import { reloadRecording, saveOrAsk } from '../utils/text-conflict.js';
 
 /**
  * Decide whether the sidebar should start collapsed.
@@ -466,14 +467,12 @@ export function useUI(state, utils, processedTranscription) {
         if (!selectedRecording.value) return;
 
         try {
-            const data = await saveRecordingMetadata(selectedRecording.value, t('messages.saveMetadataFailed'));
+            const data = await saveRecordingMetadata(selectedRecording.value, [field], t('messages.saveMetadataFailed'));
 
             // Update the recording with returned HTML
             if (data.recording) {
                 if (field === 'notes' && data.recording.notes_html) {
                     selectedRecording.value.notes_html = data.recording.notes_html;
-                } else if (field === 'summary' && data.recording.summary_html) {
-                    selectedRecording.value.summary_html = data.recording.summary_html;
                 }
             }
         } catch (error) {
@@ -564,10 +563,42 @@ export function useUI(state, utils, processedTranscription) {
         }
     };
 
+    // The summary_version the summary editor was opened on, and whether an
+    // autosave found a newer summary: it then waits for the user's own save.
+    let summaryVersion;
+    let summaryOutdated = false;
+
+    // Saves run one after the other: a save that overtook an autosave would
+    // take the autosave's own text for a change made elsewhere.
+    let summarySave = Promise.resolve();
+    const storeSummary = (ask) => {
+        const run = summarySave.then(() => storeSummaryNow(ask));
+        summarySave = run.catch(() => {});
+        return run;
+    };
+
+    /** Save the edited summary; the outcome is that of saveOrAsk. */
+    const storeSummaryNow = async (ask) => {
+        const recording = selectedRecording.value;
+        const { outcome, data } = await saveOrAsk(
+            (version) => saveRecordingMetadata(recording, ['summary'], t('messages.saveMetadataFailed'), { summaryVersion: version }),
+            summaryVersion, { t, ask });
+        if (outcome === 'saved' && data.recording) {
+            summaryVersion = data.recording.summary_version;
+            summaryOutdated = false;
+            recording.summary_version = data.recording.summary_version;
+            // Update the HTML rendered version if it exists
+            if (data.recording.summary_html) recording.summary_html = data.recording.summary_html;
+        }
+        return outcome;
+    };
+
     const toggleEditSummary = () => {
         editingSummary.value = !editingSummary.value;
         if (editingSummary.value) {
             tempSummaryContent.value = selectedRecording.value?.summary || '';
+            summaryVersion = selectedRecording.value?.summary_version;
+            summaryOutdated = false;
             nextTick(() => {
                 initializeSummaryMarkdownEditor().catch((error) => {
                     console.error('Failed to initialize summary markdown editor:', error);
@@ -577,27 +608,37 @@ export function useUI(state, utils, processedTranscription) {
     };
 
     const cancelEditSummary = () => {
-        if (summaryMarkdownEditorInstance.value) {
-            summaryMarkdownEditorInstance.value.toTextArea();
-            syncEditorFullscreen();
-            summaryMarkdownEditorInstance.value = null;
-        }
-        editingSummary.value = false;
+        closeSummaryEditor();
         // Restore original content
         if (selectedRecording.value) {
             selectedRecording.value.summary = tempSummaryContent.value;
         }
     };
 
-    const saveEditSummary = async () => {
+    const closeSummaryEditor = () => {
         if (summaryMarkdownEditorInstance.value) {
-            selectedRecording.value.summary = summaryMarkdownEditorInstance.value.value();
             summaryMarkdownEditorInstance.value.toTextArea();
             syncEditorFullscreen();
             summaryMarkdownEditorInstance.value = null;
         }
         editingSummary.value = false;
-        await saveInlineEdit('summary');
+    };
+
+    const saveEditSummary = async () => {
+        if (autoSaveTimer.value) clearTimeout(autoSaveTimer.value);
+        if (summaryMarkdownEditorInstance.value) {
+            selectedRecording.value.summary = summaryMarkdownEditorInstance.value.value();
+        }
+        const recordingId = selectedRecording.value.id;
+        try {
+            const outcome = await storeSummary(true);
+            // The edits stay in the editor until they are saved or given up.
+            if (outcome === 'keep') return;
+            closeSummaryEditor();
+            if (outcome === 'load') await reloadRecording(state, recordingId);
+        } catch (error) {
+            showToast(t('messages.failedToSave', { error: error.message }), 'fa-exclamation-circle', 3000, 'error');
+        }
     };
 
     const initializeSummaryMarkdownEditor = async () => {
@@ -654,39 +695,16 @@ export function useUI(state, utils, processedTranscription) {
     };
 
     const autoSaveSummary = async () => {
-        if (summaryMarkdownEditorInstance.value && editingSummary.value) {
-            // Just save the content to the model, don't exit edit mode
-            selectedRecording.value.summary = summaryMarkdownEditorInstance.value.value();
-            // Silently save to backend without changing UI state
-            try {
-                const payload = {
-                    id: selectedRecording.value.id,
-                    title: selectedRecording.value.title,
-                    participants: selectedRecording.value.participants,
-                    notes: selectedRecording.value.notes,
-                    summary: selectedRecording.value.summary,
-                    meeting_date: selectedRecording.value.meeting_date
-                };
-                const response = await fetch('/save', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'X-CSRFToken': csrfToken.value
-                    },
-                    body: JSON.stringify(payload)
-                });
-                const data = await response.json();
-                if (response.ok && data.recording) {
-                    // Update the HTML rendered versions if they exist
-                    if (data.recording.summary_html) {
-                        selectedRecording.value.summary_html = data.recording.summary_html;
-                    }
-                } else {
-                    console.error('Failed to auto-save summary');
-                }
-            } catch (error) {
-                console.error('Error auto-saving summary:', error);
+        if (!summaryMarkdownEditorInstance.value || !editingSummary.value || summaryOutdated) return;
+        // Just save the content to the model, don't exit edit mode
+        selectedRecording.value.summary = summaryMarkdownEditorInstance.value.value();
+        try {
+            if (await storeSummary(false) !== 'saved') {
+                summaryOutdated = true;
+                showToast(t('textConflict.autosavePaused'), 'fa-exclamation-triangle', 8000, 'warning');
             }
+        } catch (error) {
+            console.error('Error auto-saving summary:', error);
         }
     };
 
@@ -788,39 +806,17 @@ export function useUI(state, utils, processedTranscription) {
     };
 
     const autoSaveNotes = async () => {
-        if (markdownEditorInstance.value && editingNotes.value) {
-            // Just save the content to the model, don't exit edit mode
-            selectedRecording.value.notes = markdownEditorInstance.value.value();
-            // Silently save to backend without changing UI state
-            try {
-                const payload = {
-                    id: selectedRecording.value.id,
-                    title: selectedRecording.value.title,
-                    participants: selectedRecording.value.participants,
-                    notes: selectedRecording.value.notes,
-                    summary: selectedRecording.value.summary,
-                    meeting_date: selectedRecording.value.meeting_date
-                };
-                const response = await fetch('/save', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'X-CSRFToken': csrfToken.value
-                    },
-                    body: JSON.stringify(payload)
-                });
-                const data = await response.json();
-                if (response.ok && data.recording) {
-                    // Update the HTML rendered versions if they exist
-                    if (data.recording.notes_html) {
-                        selectedRecording.value.notes_html = data.recording.notes_html;
-                    }
-                } else {
-                    console.error('Failed to auto-save notes');
-                }
-            } catch (error) {
-                console.error('Error auto-saving notes:', error);
+        if (!markdownEditorInstance.value || !editingNotes.value) return;
+        // Just save the content to the model, don't exit edit mode
+        selectedRecording.value.notes = markdownEditorInstance.value.value();
+        try {
+            const data = await saveRecordingMetadata(selectedRecording.value, ['notes'], t('messages.saveMetadataFailed'));
+            // Update the HTML rendered version if it exists
+            if (data.recording && data.recording.notes_html) {
+                selectedRecording.value.notes_html = data.recording.notes_html;
             }
+        } catch (error) {
+            console.error('Error auto-saving notes:', error);
         }
     };
 
@@ -2304,28 +2300,8 @@ export function useUI(state, utils, processedTranscription) {
         // Update the recording
         selectedRecording.value.participants = participantsString;
 
-        // Use the same save endpoint as inline editing
-        const fullPayload = {
-            id: selectedRecording.value.id,
-            title: selectedRecording.value.title,
-            participants: selectedRecording.value.participants,
-            notes: selectedRecording.value.notes,
-            summary: selectedRecording.value.summary,
-            meeting_date: selectedRecording.value.meeting_date
-        };
-
         try {
-            const response = await fetch('/save', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-CSRFToken': csrfToken.value
-                },
-                body: JSON.stringify(fullPayload)
-            });
-
-            const data = await response.json();
-            if (!response.ok) throw new Error(data.error || t('messages.failedToSaveParticipants'));
+            await saveRecordingMetadata(selectedRecording.value, ['participants'], t('messages.failedToSaveParticipants'));
 
             showToast(t('common.changesSaved'), 'fa-check-circle');
             closeEditParticipantsModal();

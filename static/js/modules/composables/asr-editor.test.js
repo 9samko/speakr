@@ -21,7 +21,7 @@ function memoryStorage() {
     };
 }
 
-function setup({ segments = SEGMENTS, saveOk = true, confirm = true, autosave = false, translation = false, serverSegments = null, incognito = false, status = ['COMPLETED'] } = {}) {
+function setup({ segments = SEGMENTS, saveOk = true, confirm = true, autosave = false, translation = false, serverSegments = null, incognito = false, status = ['COMPLETED'], save = null } = {}) {
     const classes = new Set();
     const requests = [];
     const asked = [];
@@ -66,7 +66,7 @@ function setup({ segments = SEGMENTS, saveOk = true, confirm = true, autosave = 
     };
     const utils = { showToast: (message) => toasts.push(message), setGlobalError: (m) => errors.push(m) };
     const api = useAsrEditor(state, utils, {
-        saveTranscriptionContent: async (content) => { saved.push(content); if (saveOk) recording.transcription = content; return saveOk; },
+        saveTranscriptionContent: async (content) => { if (save) return save; saved.push(content); if (saveOk) recording.transcription = content; return saveOk; },
     });
     const drafts = createDraftStore(globalThis.localStorage);
     return { state, api, saved, errors, requests, asked, toasts, classes, recording, drafts, model: () => state.asrEditorSession.value.model };
@@ -181,6 +181,26 @@ describe('the segment editor session', () => {
         expect(request.body.transcript_data.some((s) => 'speaker_id' in s)).toBe(false);
         expect(model().toJSON().map((s) => [s.speaker, s.speaker_id])).toEqual(Array(3).fill(['Dana Lee', 4]));
         expect(model().acceptedMatches()).toEqual([]);
+    });
+
+    it('stops autosaving once a newer transcript is stored, and keeps the edits', async () => {
+        const { state, api, toasts, model } = setup({ save: 'paused' });
+        await api.openAsrEditorModal();
+        model().setText(0, 'Mine');
+        await api.saveAsrTranscription(true, { auto: true });
+        await api.saveAsrTranscription(true, { auto: true });
+        expect(toasts).toEqual(['textConflict.autosavePaused']);
+        expect(state.asrEditorSession.value.outdated).toBe(true);
+        expect(state.asrEditorDirty.value).toBe(true);
+    });
+
+    it('gives the edits up for the new transcript when the user chooses it', async () => {
+        const { state, api, requests, model } = setup({ save: 'load' });
+        await api.openAsrEditorModal();
+        model().setText(0, 'Mine');
+        expect(await api.saveAsrTranscription(true)).toBe(false);
+        expect(state.showAsrEditorModal.value).toBe(false);
+        expect(requests.some((r) => r.url === '/api/recordings/7')).toBe(true);
     });
 
     describe('regenerating the summary after a save', () => {

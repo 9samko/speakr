@@ -3598,6 +3598,14 @@
     "searchTags": "Search tags…",
     "removeTagNamed": "Remove tag {{name}}"
   },
+  "textConflict": {
+    "title": "The text has changed",
+    "saveAnywayWarning": "Save anyway replaces the newer text with yours.",
+    "keepEditing": "Keep editing",
+    "loadNew": "Load the new text",
+    "saveAnyway": "Save mine anyway",
+    "autosavePaused": "The text was changed elsewhere, so autosave is paused. Press Save to choose which text to keep."
+  },
   "time": {
     "dayAgo": "1 day ago",
     "daysAgo": "{{count}} days ago",
@@ -4489,6 +4497,8 @@
       "share_permissions_required": "Send can_edit, can_reshare or both",
       "share_update_denied": "Only the person who shared this recording can change these permissions",
       "share_source_locked": "This share comes from a group tag or folder, and its permissions follow that group",
+      "summary_changed": "The summary has changed since you opened it here, for example because it was generated again. Your changes are not saved yet.",
+      "transcript_changed": "The transcript has changed since you opened it here, for example because the recording was transcribed again. Your changes are not saved yet.",
       "transcript_not_ready_for_edit": "The transcript can't be edited until this recording's transcription is finished.",
       "translation_no_transcription": "No transcript to translate.",
       "translation_blocked_transcription_failed": "Transcription failed, so there is nothing to translate. Reprocess the recording first.",

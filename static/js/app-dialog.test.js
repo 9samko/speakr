@@ -22,8 +22,13 @@ describe('what a dialog shows', () => {
     it('takes the message alone, with OK and Cancel', () => {
         expect(dialogSpec('confirm', 'Rename the files?')).toEqual({
             kind: 'confirm', title: '', message: 'Rename the files?', confirmLabel: 'OK', cancelLabel: 'Cancel',
-            alternateLabel: '', warning: '', danger: false, value: '', placeholder: '', content: null, size: 'sm',
+            alternateLabel: '', warning: '', danger: false, focusCancel: false, value: '', placeholder: '', content: null, size: 'sm',
         });
+    });
+
+    it('opens on Cancel only for a confirmation that asks for it', () => {
+        expect(dialogSpec('confirm', { message: 'x', focusCancel: true }).focusCancel).toBe(true);
+        expect(dialogSpec('prompt', { message: 'x', focusCancel: true }).focusCancel).toBe(false);
     });
 
     it('adds a warning to a confirmation only', () => {

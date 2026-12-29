@@ -3598,6 +3598,14 @@
     "searchTags": "Pesquisar etiquetas…",
     "removeTagNamed": "Remover a tag {{name}}"
   },
+  "textConflict": {
+    "title": "O texto mudou",
+    "saveAnywayWarning": "“Salvar mesmo assim” substitui o texto mais recente pelo seu.",
+    "keepEditing": "Continuar editando",
+    "loadNew": "Carregar o texto novo",
+    "saveAnyway": "Salvar mesmo assim",
+    "autosavePaused": "O texto foi alterado em outro lugar, por isso o salvamento automático está pausado. Pressione Salvar para escolher qual texto manter."
+  },
   "time": {
     "dayAgo": "1 dia atrás",
     "daysAgo": "{{count}} dias atrás",
@@ -4489,6 +4497,8 @@
       "share_permissions_required": "Envie can_edit, can_reshare ou ambos",
       "share_update_denied": "Somente a pessoa que compartilhou esta gravação pode alterar essas permissões",
       "share_source_locked": "Este compartilhamento vem de uma tag ou pasta de grupo, e suas permissões seguem esse grupo",
+      "summary_changed": "O resumo mudou desde que você o abriu aqui, por exemplo porque foi gerado novamente. Suas alterações ainda não foram salvas.",
+      "transcript_changed": "A transcrição mudou desde que você a abriu aqui, por exemplo porque a gravação foi transcrita novamente. Suas alterações ainda não foram salvas.",
       "transcript_not_ready_for_edit": "A transcrição só pode ser editada quando a transcrição desta gravação terminar.",
       "translation_no_transcription": "Nenhuma transcrição para traduzir.",
       "translation_blocked_transcription_failed": "A transcrição falhou, então não há o que traduzir. Reprocesse a gravação primeiro.",

@@ -512,7 +512,7 @@ export function useModals(state, utils) {
         if (!selectedRecording.value) return;
 
         try {
-            await saveRecordingMetadata(selectedRecording.value, t('errors.saveMeetingDateFailed'));
+            await saveRecordingMetadata(selectedRecording.value, ['meeting_date'], t('errors.saveMeetingDateFailed'));
             showToast(t('messages.meetingDateUpdated'), 'fa-calendar-check');
         } catch (error) {
             showToast(t('messages.failedToSave', { error: error.message }), 'fa-exclamation-circle', 3000, 'error');

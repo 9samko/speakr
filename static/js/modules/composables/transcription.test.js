@@ -68,4 +68,23 @@ describe('opening the transcript editor', () => {
         expect(state.editingTranscriptionContent.value).toBe('new');
         expect(await api.saveTranscriptionContent('x')).toBe(false);
     });
+
+    it('asks before replacing a newer transcript, and loads that one when chosen', async () => {
+        const { state, api, errors } = setup({ transcription: 'old' });
+        state.selectedRecording.value.transcription_version = 'v1';
+        const sent = [];
+        globalThis.window = { confirmDialog: async () => 'alternate' };
+        globalThis.fetch = async (url, options) => {
+            if (!options) return { ok: true, json: async () => ({ id: 5, transcription: 'newer' }) };
+            sent.push(JSON.parse(options.body).transcription_version);
+            return { ok: false, json: async () => ({ error: 'Changed', code: 'transcript_changed', current_version: 'v2' }) };
+        };
+        api.openTranscriptionEditor();
+        state.editingTranscriptionContent.value = 'mine';
+        await api.saveTranscription();
+        expect(sent).toEqual(['v1']);
+        expect(errors).toEqual([]);
+        expect(state.showTextEditorModal.value).toBe(false);
+        expect(state.selectedRecording.value.transcription).toBe('newer');
+    });
 });

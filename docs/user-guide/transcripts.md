@@ -107,6 +107,8 @@ The keyboard button in the toolbar lists all shortcuts.
 
 **Unsaved Changes**: Closing the editor with unsaved changes asks before discarding them. While you edit, your changes are also kept in this browser; if the page is closed or reloaded before you save, the editor offers to restore them the next time you open the same transcript.
 
+**Changes Made Elsewhere**: If the transcript changed after you opened it, for example because the recording was transcribed again or somebody else edited it, saving does not replace the newer text. Speakr asks what to do: **Keep editing** leaves your changes in the editor without saving them, **Load the new text** gives them up for the stored transcript, and **Save mine anyway** replaces the stored transcript with yours. Autosave pauses until you decide. The same question protects the speaker names dialog, the simple text editor and the summary.
+
 The ASR editor maintains the JSON structure of your transcription, which is essential for features like speaker-based search, audio synchronization (clicking on text to jump to that point in the audio), and proper display in bubble view. When you save changes in the ASR editor, the system preserves all timing and speaker information while applying your corrections.
 
 Your edits are saved to the database when you click "Save changes". The system maintains a record that the transcription has been manually edited, which is useful for quality control and audit purposes. Note that if you reprocess the transcription later with full transcription reprocessing, your manual edits will be overwritten. To preserve your edits while updating the summary, use summary-only reprocessing instead.

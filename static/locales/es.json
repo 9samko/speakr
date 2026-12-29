@@ -3598,6 +3598,14 @@
     "searchTags": "Buscar etiquetas…",
     "removeTagNamed": "Quitar la etiqueta {{name}}"
   },
+  "textConflict": {
+    "title": "El texto ha cambiado",
+    "saveAnywayWarning": "«Guardar de todos modos» sustituye el texto más reciente por el suyo.",
+    "keepEditing": "Seguir editando",
+    "loadNew": "Cargar el texto nuevo",
+    "saveAnyway": "Guardar de todos modos",
+    "autosavePaused": "El texto se modificó en otro lugar, por lo que el guardado automático está en pausa. Pulse Guardar para elegir qué texto conservar."
+  },
   "time": {
     "dayAgo": "Hace 1 día",
     "daysAgo": "Hace {{count}} días",
@@ -4489,6 +4497,8 @@
       "share_permissions_required": "Envíe can_edit, can_reshare o ambos",
       "share_update_denied": "Solo la persona que compartió esta grabación puede cambiar estos permisos",
       "share_source_locked": "Este acceso proviene de una etiqueta o carpeta de grupo, y sus permisos siguen a ese grupo",
+      "summary_changed": "El resumen ha cambiado desde que lo abrió aquí, por ejemplo porque se generó de nuevo. Sus cambios aún no se han guardado.",
+      "transcript_changed": "La transcripción ha cambiado desde que la abrió aquí, por ejemplo porque la grabación se transcribió de nuevo. Sus cambios aún no se han guardado.",
       "transcript_not_ready_for_edit": "La transcripción no se puede editar hasta que termine la transcripción de esta grabación.",
       "translation_no_transcription": "No hay transcripción que traducir.",
       "translation_blocked_transcription_failed": "La transcripción falló, así que no hay nada que traducir. Reprocese primero la grabación.",

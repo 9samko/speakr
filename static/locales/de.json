@@ -3598,6 +3598,14 @@
     "searchTags": "Tags suchen…",
     "removeTagNamed": "Tag {{name}} entfernen"
   },
+  "textConflict": {
+    "title": "Der Text wurde geändert",
+    "saveAnywayWarning": "„Trotzdem speichern“ ersetzt den neueren Text durch Ihren.",
+    "keepEditing": "Weiter bearbeiten",
+    "loadNew": "Neuen Text laden",
+    "saveAnyway": "Trotzdem speichern",
+    "autosavePaused": "Der Text wurde anderswo geändert, daher ist das automatische Speichern angehalten. Drücken Sie auf Speichern, um zu wählen, welcher Text bleibt."
+  },
   "time": {
     "dayAgo": "Vor 1 Tag",
     "daysAgo": "Vor {{count}} Tagen",
@@ -4489,6 +4497,8 @@
       "share_permissions_required": "can_edit, can_reshare oder beides angeben",
       "share_update_denied": "Nur die Person, die diese Aufnahme geteilt hat, kann diese Berechtigungen ändern",
       "share_source_locked": "Diese Freigabe stammt von einem Gruppen-Tag oder Gruppenordner, und ihre Berechtigungen folgen dieser Gruppe",
+      "summary_changed": "Die Zusammenfassung wurde geändert, seit Sie sie hier geöffnet haben, zum Beispiel weil sie neu erstellt wurde. Ihre Änderungen sind noch nicht gespeichert.",
+      "transcript_changed": "Das Transkript wurde geändert, seit Sie es hier geöffnet haben, zum Beispiel weil die Aufnahme erneut transkribiert wurde. Ihre Änderungen sind noch nicht gespeichert.",
       "transcript_not_ready_for_edit": "Das Transkript kann erst bearbeitet werden, wenn die Transkription dieser Aufnahme abgeschlossen ist.",
       "translation_no_transcription": "Kein Transkript zum Übersetzen.",
       "translation_blocked_transcription_failed": "Die Transkription ist fehlgeschlagen, daher gibt es nichts zu übersetzen. Verarbeiten Sie die Aufnahme zuerst neu.",

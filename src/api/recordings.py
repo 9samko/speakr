@@ -171,6 +171,10 @@ def _web_recording(recording, context=None, batch=None, duplicate_info_map=None)
                                  duplicate_info_map=duplicate_info_map)
         enrich_recording_dict_with_user_status(data, recording, current_user)
     data['is_owner'] = context.owner if context is not None else is_owner(recording, current_user)
+    # Sent back with an edit, so that it cannot replace a newer text unnoticed.
+    from src.services.text_edit_conflicts import text_version
+    data['transcription_version'] = text_version(recording.transcription)
+    data['summary_version'] = text_version(recording.summary)
     if system_settings.get('enable_attachments'):
         data['attachments'] = [item.to_dict() for item in recording.attachments]
     return data
@@ -819,6 +823,10 @@ def update_transcript(recording_id):
 
         if not transcript_data or not isinstance(transcript_data, list):
             return jsonify(api_error('invalid_transcript_data')), 400
+        from src.services.text_edit_conflicts import changed_response
+        changed = changed_response(recording.transcription, data.get('transcription_version'), 'transcript_changed')
+        if changed:
+            return changed
         if _overlong_speaker_name(transcript_data, speaker_map, recording):
             return jsonify(api_error('speaker_name_too_long', max=MAX_SPEAKER_NAME_LENGTH)), 400
 
@@ -1829,6 +1837,14 @@ def save_metadata():
         if error:
             return jsonify(error), 400
 
+        # Before anything is stored: a refused save changes nothing.
+        if 'summary' in data and context.may(EDIT):
+            from src.services.text_edit_conflicts import changed_response
+            changed = changed_response(recording.summary, data.get('summary_version'), 'summary_changed',
+                                       new_text=data['summary'])
+            if changed:
+                return changed
+
         # Handle notes separately - no edit permission required (user-specific)
         if 'notes' in data:
             if is_owner(recording, current_user):
@@ -1961,6 +1977,7 @@ def update_transcription(recording_id):
     """Updates the transcription content for a recording."""
     try:
         from src.services.reprocessing import transcript_edit_error
+        from src.services.text_edit_conflicts import changed_response
         data, body_error = json_object_body(optional=True)
         if body_error:
             return body_error
@@ -1969,6 +1986,11 @@ def update_transcription(recording_id):
             return error
         if (edit_err := transcript_edit_error(rec)):
             return jsonify(api_error(edit_err)), 400
+        if data.get('transcription') is not None:
+            changed = changed_response(rec.transcription, data.get('transcription_version'), 'transcript_changed',
+                                       new_text=data['transcription'])
+            if changed:
+                return changed
         recording, error = apply_transcription_update(
             recording_id,
             new_transcription=data.get('transcription'),

@@ -13,6 +13,7 @@ import { createAsrModel } from '../asr-editor/model.js';
 import { createDraftStore, hashText } from '../asr-editor/draft.js';
 import { saveTranscriptWithSpeakers, withAcceptedMatches } from '../utils/speaker-save.js';
 import { confirmDialog } from '../utils/dialogs.js';
+import { reloadRecording, saveOrAsk } from '../utils/text-conflict.js';
 import { createSummaryFollowUp } from '../utils/summary-follow-up.js';
 import { formatExact } from '../asr-editor/helpers.js';
 import { sendTrim, waitForTrim } from '../utils/recording-trim.js';
@@ -190,6 +191,10 @@ export function useAsrEditor(state, utils, { saveTranscriptionContent }) {
             recordingId: recording.id,
             field,
             base,
+            // The transcription_version the edits are made on
+            version: field === 'transcription' ? recording.transcription_version : undefined,
+            // A newer transcript is stored: autosave waits for the user's own save
+            outdated: false,
             colorMap: { ...((speakerColorMap && speakerColorMap.value) || {}) },
             voice: shallowRef({}),
             savedSpeakers: shallowRef([]),
@@ -223,7 +228,7 @@ export function useAsrEditor(state, utils, { saveTranscriptionContent }) {
                 draftTimer = setTimeout(() => writeDraft(session), DRAFT_DELAY);
             }
             // Autosave (Account, Preferences): two seconds after the last edit.
-            if (editorAutosave && editorAutosave.value) {
+            if (editorAutosave && editorAutosave.value && !session.outdated) {
                 clearTimeout(autosaveTimer);
                 autosaveTimer = setTimeout(() => {
                     autosaveTimer = null;
@@ -310,6 +315,23 @@ export function useAsrEditor(state, utils, { saveTranscriptionContent }) {
         if (index !== -1 && recordings.value[index] !== selectedRecording.value) Object.assign(recordings.value[index], fields);
     };
 
+    /** Give up the edits for the transcript that is stored now. */
+    const loadNewVersion = async (session) => {
+        if (current() === session) await closeAsrEditorModal({ force: true });
+        await reloadRecording({ recordings, selectedRecording }, session.recordingId);
+        return false;
+    };
+
+    /**
+     * Another transcript is stored, and nothing was saved. An autosave says so
+     * once and stops; the user's own save then asks what to do.
+     */
+    const pauseAutosave = (session, auto) => {
+        if (auto && !session.outdated) showToast(t('textConflict.autosavePaused'), 'fa-exclamation-triangle', 8000, 'warning');
+        session.outdated = true;
+        return false;
+    };
+
     /**
      * True when the summary can be regenerated after a save from this
      * session: the transcript itself is edited (not a translation) and the
@@ -354,26 +376,34 @@ export function useAsrEditor(state, utils, { saveTranscriptionContent }) {
         try {
             shareColors(session);
             if (withMatches || regenerate) {
-                const data = await saveTranscriptWithSpeakers(session.recordingId, {
+                const { outcome, data } = await saveOrAsk((version) => saveTranscriptWithSpeakers(session.recordingId, {
                     transcriptData: withMatches ? withMatches.transcriptData : stored,
                     speakerMap: withMatches ? withMatches.speakerMap : {},
                     regenerateSummary: regenerate,
-                }, { fallbackMessage: t('errors.updateTranscriptFailed') });
+                    version,
+                }, { fallbackMessage: t('errors.updateTranscriptFailed') }), session.version, { t, ask: !auto });
+                if (outcome === 'load') return await loadNewVersion(session);
+                if (outcome !== 'saved') return pauseAutosave(session, auto);
                 summaryQueued = regenerate && !!data.summary_queued;
                 // Saved either way; on a processing recording the summary waits.
                 if (data.summary_deferred) showToast(data.summary_deferred.error, 'fa-info-circle', 5000, 'info');
                 const recording = data.recording || {};
+                session.version = recording.transcription_version;
                 savedText = typeof recording.transcription === 'string' ? recording.transcription : JSON.stringify(stored);
                 try { serverSegments = JSON.parse(savedText); } catch (e) { serverSegments = null; }
                 updateRecording(session.recordingId, {
                     transcription: savedText,
+                    transcription_version: recording.transcription_version,
                     ...(recording.participants !== undefined ? { participants: recording.participants } : {}),
                 });
                 showToast(t('messages.transcriptionUpdated'), 'fa-check-circle');
             } else {
                 const content = JSON.stringify(stored);
-                const ok = await saveTranscriptionContent(content);
+                const ok = await saveTranscriptionContent(content, session.version, { ask: !auto });
+                if (ok === 'load') return await loadNewVersion(session);
+                if (ok === 'paused') return pauseAutosave(session, auto);
                 if (!ok) return false;
+                if (session.field === 'transcription') session.version = selectedRecording.value.transcription_version;
                 savedText = content;
             }
         } catch (error) {
@@ -383,6 +413,7 @@ export function useAsrEditor(state, utils, { saveTranscriptionContent }) {
             if (asrEditorSaving) asrEditorSaving.value = false;
         }
 
+        session.outdated = false;
         // A failed save returned above: nothing was queued. Here the transcript
         // is stored; the summary follows it, or is still to be regenerated.
         if (summaryQueued) {

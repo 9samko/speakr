@@ -3598,6 +3598,14 @@
     "searchTags": "Meklēt birkas…",
     "removeTagNamed": "Noņemt birku: {{name}}"
   },
+  "textConflict": {
+    "title": "Teksts ir mainīts",
+    "saveAnywayWarning": "“Tomēr saglabāt” aizstāj jaunāko tekstu ar jūsējo.",
+    "keepEditing": "Turpināt rediģēt",
+    "loadNew": "Ielādēt jauno tekstu",
+    "saveAnyway": "Tomēr saglabāt",
+    "autosavePaused": "Teksts tika mainīts citur, tāpēc automātiskā saglabāšana ir apturēta. Nospiediet Saglabāt, lai izvēlētos, kuru tekstu paturēt."
+  },
   "time": {
     "dayAgo": "pirms 1 dienas",
     "daysAgo": "pirms {{count}} d.",
@@ -4489,6 +4497,8 @@
       "share_permissions_required": "Nosūtiet can_edit, can_reshare vai abus",
       "share_update_denied": "Tikai persona, kas kopīgoja šo ierakstu, var mainīt šīs atļaujas",
       "share_source_locked": "Šis kopīgojums nāk no grupas birkas vai mapes, un tā atļaujas seko šai grupai",
+      "summary_changed": "Kopsavilkums ir mainīts, kopš to šeit atvērāt, piemēram, tāpēc, ka tas tika izveidots vēlreiz. Jūsu izmaiņas vēl nav saglabātas.",
+      "transcript_changed": "Transkripcija ir mainīta, kopš to šeit atvērāt, piemēram, tāpēc, ka ieraksts tika transkribēts vēlreiz. Jūsu izmaiņas vēl nav saglabātas.",
       "transcript_not_ready_for_edit": "Transkripciju nevar rediģēt, kamēr šī ieraksta transkribēšana nav pabeigta.",
       "translation_no_transcription": "Nav transkripcijas, ko tulkot.",
       "translation_blocked_transcription_failed": "Transkripcija neizdevās, tāpēc nav ko tulkot. Vispirms atkārtoti apstrādājiet ierakstu.",
